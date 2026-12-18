@@ -20,6 +20,7 @@ Menghasilkan:
 import csv
 import os
 import platform
+import statistics
 import sys
 import time
 import tracemalloc
@@ -42,19 +43,23 @@ MOVES = (
 )
 
 # Kasus uji empiris (nama, state awal), diurutkan dari mudah ke sulit.
+# Kedalaman solusi optimal tersebar 0..31 (31 = jarak maksimum 8-puzzle).
 TEST_CASES = [
-    ("K01_goal", (1, 2, 3, 4, 5, 6, 7, 8, 0)),
-    ("K02_sangat_mudah", (1, 2, 3, 4, 5, 6, 7, 0, 8)),
-    ("K03_mudah", (1, 2, 3, 4, 0, 6, 7, 5, 8)),
-    ("K04_mudah", (1, 2, 3, 0, 4, 6, 7, 5, 8)),
-    ("K05_sedang", (0, 1, 3, 4, 2, 5, 7, 8, 6)),
-    ("K06_sedang", (4, 1, 3, 7, 2, 6, 0, 5, 8)),
-    ("K07_sedang", (1, 3, 6, 5, 0, 2, 4, 7, 8)),
-    ("K08_sulit", (8, 1, 3, 4, 0, 2, 7, 6, 5)),
-    ("K09_sulit", (6, 4, 7, 8, 5, 0, 3, 2, 1)),
-    ("K10_terberat", (8, 6, 7, 2, 5, 4, 3, 0, 1)),
+    ("K01_goal", (1, 2, 3, 4, 5, 6, 7, 8, 0)),           # 0 langkah
+    ("K02_sangat_mudah", (1, 2, 3, 4, 5, 6, 7, 0, 8)),   # 1
+    ("K03_mudah", (1, 2, 3, 0, 4, 6, 7, 5, 8)),          # 3
+    ("K04_mudah", (4, 1, 3, 7, 2, 6, 0, 5, 8)),          # 6
+    ("K05_sedang", (1, 6, 2, 5, 7, 3, 0, 4, 8)),         # 10
+    ("K06_sedang", (8, 1, 3, 4, 0, 2, 7, 6, 5)),         # 14
+    ("K07_sulit", (3, 1, 6, 7, 4, 5, 0, 2, 8)),          # 18
+    ("K08_sulit", (3, 8, 7, 5, 1, 2, 4, 6, 0)),          # 22
+    ("K09_sangat_sulit", (5, 1, 8, 6, 7, 3, 0, 2, 4)),   # 26
+    ("K10_terberat", (8, 6, 7, 2, 5, 4, 3, 0, 1)),       # 31
     ("K11_tidak_solvable", (1, 2, 3, 4, 5, 6, 8, 7, 0)),
 ]
+
+# Jumlah pengulangan pengukuran waktu; nilai yang dilaporkan adalah median.
+TIMING_REPEATS = 5
 
 
 # ---------------------------------------------------------------------------
@@ -186,12 +191,25 @@ def format_board(state):
 # ---------------------------------------------------------------------------
 # Pengujian empiris
 # ---------------------------------------------------------------------------
-def run_experiment(name, start, goal=GOAL_STATE):
-    """Jalankan BFS untuk satu kasus dan ukur waktu serta memori puncak."""
+def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
+    """
+    Jalankan BFS untuk satu kasus.
+
+    - Waktu diukur TANPA tracemalloc (karena tracemalloc memperlambat eksekusi),
+      diulang `repeats` kali, dan yang dilaporkan adalah median.
+    - Memori puncak diukur pada run terpisah menggunakan tracemalloc.
+    """
+    repeats = max(1, int(repeats))
+    times = []
+    result = None
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        result = bfs(start, goal)
+        times.append(time.perf_counter() - t0)
+    elapsed = statistics.median(times)
+
     tracemalloc.start()
-    t0 = time.perf_counter()
-    result = bfs(start, goal)
-    elapsed = time.perf_counter() - t0
+    bfs(start, goal)
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 
@@ -205,6 +223,9 @@ def run_experiment(name, start, goal=GOAL_STATE):
         "state_dibangkitkan": result["states_generated"],
         "max_frontier": result["max_frontier"],
         "waktu_ms": round(elapsed * 1000, 3),
+        "waktu_min_ms": round(min(times) * 1000, 3),
+        "waktu_max_ms": round(max(times) * 1000, 3),
+        "ulangan": repeats,
         "memori_puncak_kb": round(peak / 1024, 2),
         "solusi": " ".join(result["actions"]) if result["solved"] else "-",
         "_result": result,
@@ -214,13 +235,14 @@ def run_experiment(name, start, goal=GOAL_STATE):
 CSV_FIELDS = [
     "kasus", "state_awal", "solvable", "status", "langkah",
     "state_diperiksa", "state_dibangkitkan", "max_frontier",
-    "waktu_ms", "memori_puncak_kb", "solusi",
+    "waktu_ms", "waktu_min_ms", "waktu_max_ms", "ulangan",
+    "memori_puncak_kb", "solusi",
 ]
 
 TABLE_FIELDS = [
     ("kasus", "Kasus"), ("state_awal", "State Awal"), ("status", "Status"),
     ("langkah", "Langkah"), ("state_diperiksa", "State Diperiksa"),
-    ("max_frontier", "Max Frontier"), ("waktu_ms", "Waktu (ms)"),
+    ("max_frontier", "Max Frontier"), ("waktu_ms", "Waktu Median (ms)"),
     ("memori_puncak_kb", "Memori (KB)"),
 ]
 
@@ -261,7 +283,8 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
         f.write(f"Platform       : {platform.platform()}\n")
         f.write(f"Goal state     : {GOAL_STATE}\n")
         f.write(f"Jumlah kasus   : {len(rows)}\n")
-        f.write("Pengukuran     : waktu=time.perf_counter, memori=tracemalloc (puncak)\n\n")
+        f.write(f"Pengukuran     : waktu=time.perf_counter (median {TIMING_REPEATS}x, tanpa tracemalloc)\n")
+        f.write("                 memori=tracemalloc (puncak, run terpisah)\n\n")
 
         for r in rows:
             res = r["_result"]
@@ -274,7 +297,8 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
             f.write(f"State diperiksa : {r['state_diperiksa']}\n")
             f.write(f"State dibangkit : {r['state_dibangkitkan']}\n")
             f.write(f"Max frontier    : {r['max_frontier']}\n")
-            f.write(f"Waktu           : {r['waktu_ms']} ms\n")
+            f.write(f"Waktu (median)  : {r['waktu_ms']} ms "
+                    f"(min {r['waktu_min_ms']}, max {r['waktu_max_ms']}, {r['ulangan']}x)\n")
             f.write(f"Memori puncak   : {r['memori_puncak_kb']} KB\n")
             f.write(f"Solusi          : {r['solusi']}\n")
             if res["solved"] and 0 < res["steps"] <= 5:

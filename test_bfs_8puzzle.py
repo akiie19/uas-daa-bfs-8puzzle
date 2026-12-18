@@ -122,6 +122,19 @@ class TestBFS(unittest.TestCase):
 
 
 class TestExperimentOutput(unittest.TestCase):
+    def test_benchmark_case_depths(self):
+        expected = [0, 1, 3, 6, 10, 14, 18, 22, 26, 31, None]
+        self.assertEqual(len(bp.TEST_CASES), len(expected))
+        for (name, start), depth in zip(bp.TEST_CASES, expected):
+            with self.subTest(kasus=name):
+                self.assertEqual(bp.bfs(start)["steps"], depth)
+
+    def test_run_experiment_repeats(self):
+        row = bp.run_experiment("uji", (1, 2, 3, 4, 5, 6, 7, 0, 8), repeats=3)
+        self.assertEqual(row["ulangan"], 3)
+        self.assertLessEqual(row["waktu_min_ms"], row["waktu_ms"])
+        self.assertLessEqual(row["waktu_ms"], row["waktu_max_ms"])
+
     def test_run_experiment_metrics(self):
         row = bp.run_experiment("uji", (1, 2, 3, 4, 5, 6, 7, 0, 8))
         self.assertEqual(row["status"], "Solved")
