@@ -354,8 +354,8 @@ def demo(start, goal=GOAL_STATE):
     elapsed = (time.perf_counter() - t0) * 1000
 
     if not result["solved"]:
-        print(f"\nTidak solvable (jumlah inversi {count_inversions(start)} ganjil). "
-              "Goal tidak dapat dicapai.")
+        print(f"\nTidak solvable (inversi initial={count_inversions(start)}, "
+              f"goal={count_inversions(goal)}; paritas berbeda). Goal tidak dapat dicapai.")
         return result
 
     print(f"\nSolusi ditemukan: {result['steps']} langkah")
@@ -363,7 +363,8 @@ def demo(start, goal=GOAL_STATE):
         print(f"\nLangkah {i}: kotak kosong {result['actions'][i - 1]}")
         print(format_board(s))
 
-    print(f"\nUrutan langkah  : {' '.join(result['actions']) or '-'}")
+    urutan = " ".join(result["actions"]) if result["actions"] else "(tidak ada, initial state sudah sama dengan goal)"
+    print(f"\nUrutan langkah  : {urutan}")
     print(f"State diperiksa : {result['states_examined']}")
     print(f"Waktu           : {elapsed:.3f} ms")
     return result
