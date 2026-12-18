@@ -1,19 +1,7 @@
-"""
-Analysis of BFS for the 8-Puzzle Problem (UAS Desain dan Analisis Algoritma).
-
-Implementasi Breadth-First Search (BFS) untuk 8-Puzzle beserta pengujian
-empiris: waktu eksekusi, langkah solusi, state diperiksa, dan memori.
-Hanya menggunakan Python standard library.
-
-Representasi state: tuple 9 integer unik 0..8, dengan 0 = kotak kosong.
-
-Penggunaan:
-    python bfs_8puzzle.py                    # pengujian empiris semua kasus
-    python bfs_8puzzle.py --demo 123046758   # demonstrasi satu initial state
-Pengujian empiris menghasilkan:
-    output/hasil_pengujian_bfs.csv
-    output/log_eksekusi.txt
-"""
+# Program BFS untuk 8-Puzzle - Proyek UAS Desain dan Analisis Algoritma (DAA)
+# Cara menjalankan:
+#   python bfs_8puzzle.py                  -> jalanin semua kasus uji + simpan ke output/
+#   python bfs_8puzzle.py --demo 123046758 -> tampilkan langkah penyelesaian 1 kasus
 
 import argparse
 import csv
@@ -33,7 +21,7 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 CSV_PATH = os.path.join(OUTPUT_DIR, "hasil_pengujian_bfs.csv")
 LOG_PATH = os.path.join(OUTPUT_DIR, "log_eksekusi.txt")
 
-# Arah gerak kotak kosong: (nama, delta_baris, delta_kolom)
+# perubahan koordinat (baris, kolom) untuk gerakan kotak kosong
 MOVES = (
     ("UP", -1, 0),
     ("DOWN", 1, 0),
@@ -41,9 +29,7 @@ MOVES = (
     ("RIGHT", 0, 1),
 )
 
-# Konfigurasi pengujian (nama kasus, initial state).
-# Diurutkan dari yang dekat dengan goal sampai yang paling jauh (31 langkah,
-# jarak maksimum 8-puzzle), ditambah satu kasus tidak solvable.
+# daftar kasus uji: K01-K10 solvable (0 sampai 31 langkah), K11 tidak solvable
 TEST_CASES = [
     ("K01", (1, 2, 3, 4, 5, 6, 7, 8, 0)),
     ("K02", (1, 2, 3, 4, 5, 6, 7, 0, 8)),
@@ -58,15 +44,13 @@ TEST_CASES = [
     ("K11", (1, 2, 3, 4, 5, 6, 8, 7, 0)),
 ]
 
-# Pengukuran waktu diulang dengan prosedur yang sama; yang dilaporkan median.
 TIMING_REPEATS = 5
 
 
-# ---------------------------------------------------------------------------
-# Komponen BFS 8-Puzzle
-# ---------------------------------------------------------------------------
+# bagian aturan papan & fungsi BFS
+
 def validate_state(state):
-    """Pastikan state berupa tuple 9 integer unik 0..8. Raise ValueError jika tidak."""
+    # pastikan input berupa tuple berisi angka 0-8 tanpa duplikat
     if not isinstance(state, tuple):
         raise ValueError("State harus berupa tuple.")
     if len(state) != BOARD_SIZE * BOARD_SIZE:
@@ -79,7 +63,7 @@ def validate_state(state):
 
 
 def count_inversions(state):
-    """Hitung jumlah pasangan ubin yang urutannya terbalik (kotak kosong diabaikan)."""
+    # hitung pasangan angka yang terbalik urutannya (angka 0 dilewati)
     tiles = [x for x in state if x != 0]
     inv = 0
     for i in range(len(tiles)):
@@ -90,17 +74,16 @@ def count_inversions(state):
 
 
 def is_solvable(state, goal=GOAL_STATE):
-    """Pada papan 3x3, state dapat mencapai goal jika paritas inversinya sama."""
+    # untuk papan 3x3, paritas inversi state awal harus sama dengan goal
     return count_inversions(state) % 2 == count_inversions(goal) % 2
 
 
 def find_blank(state):
-    """Kembalikan (baris, kolom) posisi kotak kosong (0)."""
+    # cari posisi kotak kosong (0) dalam bentuk (baris, kolom)
     return divmod(state.index(0), BOARD_SIZE)
 
 
 def get_neighbors(state):
-    """Kembalikan list (aksi, state_baru) dari semua gerakan valid kotak kosong."""
     neighbors = []
     row, col = find_blank(state)
     zero = row * BOARD_SIZE + col
@@ -115,7 +98,7 @@ def get_neighbors(state):
 
 
 def reconstruct_path(parents, goal):
-    """Bangun ulang urutan aksi dan state dari initial state ke goal."""
+    # telusuri balik dari goal ke state awal lewat catatan parent
     actions = []
     states = [goal]
     current = goal
@@ -130,28 +113,23 @@ def reconstruct_path(parents, goal):
 
 
 def bfs(start, goal=GOAL_STATE):
-    """
-    BFS dari start ke goal.
-
-    Mengembalikan dict:
-        solved          : True jika goal ditemukan
-        actions         : urutan gerak kotak kosong (UP/DOWN/LEFT/RIGHT)
-        path            : urutan state dari start sampai goal
-        steps           : jumlah langkah solusi (None jika tidak solvable)
-        states_examined : jumlah state yang diambil dari Queue dan diperiksa
-    """
     validate_state(start)
     validate_state(goal)
 
-    result = {"solved": False, "actions": [], "path": [], "steps": None, "states_examined": 0}
+    result = {
+        "solved": False,
+        "actions": [],
+        "path": [],
+        "steps": None,
+        "states_examined": 0,
+    }
 
-    # Kasus tidak solvable dikenali lebih dulu sehingga BFS tidak perlu
-    # menjelajahi seluruh 9!/2 state hanya untuk menyimpulkan tidak ada solusi.
+    # kalau dari awal tidak solvable, langsung berhenti tanpa telusur queue
     if not is_solvable(start, goal):
         return result
 
-    queue = deque([start])          # Queue FIFO
-    parents = {start: None}         # visited + parent/gerak untuk rekonstruksi jalur
+    queue = deque([start])
+    parents = {start: None}  # dipakai sebagai visited sekaligus penyimpan parent
 
     while queue:
         state = queue.popleft()
@@ -171,7 +149,6 @@ def bfs(start, goal=GOAL_STATE):
 
 
 def format_board(state):
-    """Format state menjadi papan 3x3 (0 ditampilkan sebagai '_')."""
     rows = []
     for r in range(BOARD_SIZE):
         cells = state[r * BOARD_SIZE:(r + 1) * BOARD_SIZE]
@@ -179,17 +156,10 @@ def format_board(state):
     return "\n".join(rows)
 
 
-# ---------------------------------------------------------------------------
-# Pengujian empiris
-# ---------------------------------------------------------------------------
-def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
-    """
-    Jalankan BFS untuk satu kasus.
+# bagian pengujian & pencatatan hasil
 
-    - Waktu diukur tanpa tracemalloc (tracemalloc memperlambat eksekusi),
-      diulang `repeats` kali, dan yang dilaporkan adalah median.
-    - Memori puncak diukur pada run terpisah dengan tracemalloc.
-    """
+def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
+    # waktu dan memori diukur terpisah supaya tracemalloc tidak bikin waktu melambat
     repeats = max(1, int(repeats))
     times = []
     result = None
@@ -233,7 +203,6 @@ TABLE_HEADERS = {
 
 
 def format_table(rows):
-    """Buat tabel teks rata kolom dari hasil eksperimen."""
     widths = [max([len(TABLE_HEADERS[k])] + [len(str(r[k])) for r in rows]) for k in CSV_FIELDS]
     sep = "+-" + "-+-".join("-" * w for w in widths) + "-+"
     head = "| " + " | ".join(TABLE_HEADERS[k].ljust(w) for k, w in zip(CSV_FIELDS, widths)) + " |"
@@ -326,11 +295,9 @@ def run_benchmark():
     print(f"Log : {LOG_PATH}")
 
 
-# ---------------------------------------------------------------------------
-# Demonstrasi program
-# ---------------------------------------------------------------------------
+# bagian demo satu state (untuk presentasi)
+
 def parse_state(text):
-    """Ubah teks '123046758' atau '1,2,3,0,4,6,7,5,8' menjadi state."""
     cleaned = text.replace(",", " ").split()
     if len(cleaned) == 1:
         cleaned = list(cleaned[0])
@@ -343,7 +310,6 @@ def parse_state(text):
 
 
 def demo(start, goal=GOAL_STATE):
-    """Selesaikan satu initial state dan tampilkan solusi langkah demi langkah."""
     print("Initial state:")
     print(format_board(start))
     print("\nGoal state:")

@@ -1,4 +1,4 @@
-"""Unit test untuk bfs_8puzzle.py (hanya unittest dari standard library)."""
+# Unit test untuk mengecek fungsi-fungsi di bfs_8puzzle.py
 
 import contextlib
 import csv
@@ -11,7 +11,7 @@ import bfs_8puzzle as bp
 
 
 def apply_actions(state, actions):
-    """Terapkan urutan aksi pada state, untuk memverifikasi solusi BFS."""
+    # jalankan urutan gerakan satu per satu buat cek hasilnya beneran sampai goal
     for action in actions:
         moves = dict(bp.get_neighbors(state))
         if action not in moves:
@@ -26,11 +26,11 @@ class TestRepresentasiState(unittest.TestCase):
 
     def test_state_tidak_valid(self):
         bad = [
-            [1, 2, 3, 4, 5, 6, 7, 8, 0],      # list, bukan tuple
-            (1, 2, 3, 4, 5, 6, 7, 8),         # kurang elemen
-            (1, 2, 3, 4, 5, 6, 7, 8, 8),      # duplikat
-            (1, 2, 3, 4, 5, 6, 7, 8, 9),      # di luar rentang
-            (1, 2, 3, 4, 5, 6, 7, 8, "0"),    # bukan integer
+            [1, 2, 3, 4, 5, 6, 7, 8, 0],
+            (1, 2, 3, 4, 5, 6, 7, 8),
+            (1, 2, 3, 4, 5, 6, 7, 8, 8),
+            (1, 2, 3, 4, 5, 6, 7, 8, 9),
+            (1, 2, 3, 4, 5, 6, 7, 8, "0"),
         ]
         for s in bad:
             with self.subTest(state=s):
