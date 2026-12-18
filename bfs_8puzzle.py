@@ -294,7 +294,13 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
             f.write(f"State diperiksa : {r['state_diperiksa']}\n")
             f.write(f"Waktu (median)  : {r['waktu_ms']} ms; tiap ulangan: {r['_times_ms']}\n")
             f.write(f"Memori puncak   : {r['memori_kb']} KB\n")
-            f.write(f"Urutan langkah  : {' '.join(res['actions']) if res['solved'] else '-'}\n")
+            if not res["solved"]:
+                urutan = "-"
+            elif not res["actions"]:
+                urutan = "(tidak ada, initial state sudah sama dengan goal)"
+            else:
+                urutan = " ".join(res["actions"])
+            f.write(f"Urutan langkah  : {urutan}\n")
         f.write("-" * 60 + "\n\nRINGKASAN\n")
         f.write(table + "\n")
 
