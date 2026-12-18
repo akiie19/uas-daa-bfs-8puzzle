@@ -163,5 +163,32 @@ class TestExperimentOutput(unittest.TestCase):
         self.assertIn("RINGKASAN", text)
 
 
+class TestDemoCLI(unittest.TestCase):
+    def test_parse_state_formats(self):
+        expected = (1, 2, 3, 4, 0, 5, 6, 7, 8)
+        for text in ("123405678", "1,2,3,4,0,5,6,7,8", "1 2 3 4 0 5 6 7 8"):
+            with self.subTest(text=text):
+                self.assertEqual(bp.parse_state(text), expected)
+
+    def test_parse_state_invalid(self):
+        for text in ("12345678", "123456788", "12345678a", ""):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    bp.parse_state(text)
+
+    def test_main_demo_and_invalid(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(bp.main(["--demo", "123456708"]), 0)
+            self.assertEqual(bp.main(["--demo", "123456870"]), 0)
+            self.assertEqual(bp.main(["--demo", "999"]), 1)
+        out = buf.getvalue()
+        self.assertIn("Solusi ditemukan: 1 langkah", out)
+        self.assertIn("TIDAK solvable", out)
+        self.assertIn("Input tidak valid", out)
+
+
 if __name__ == "__main__":
     unittest.main()

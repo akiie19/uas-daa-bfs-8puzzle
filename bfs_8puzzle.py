@@ -11,12 +11,15 @@ Representasi state: tuple 1 dimensi berisi 9 integer unik 0..8,
 di mana 0 adalah kotak kosong.
 
 Penggunaan:
-    python bfs_8puzzle.py
-Menghasilkan:
+    python bfs_8puzzle.py                     # pengujian empiris semua kasus
+    python bfs_8puzzle.py --demo 123405678    # demo satu state, tampilkan langkah
+    python bfs_8puzzle.py --interaktif        # input state lewat keyboard
+Pengujian empiris menghasilkan:
     output/hasil_pengujian_bfs.csv
     output/log_eksekusi.txt
 """
 
+import argparse
 import csv
 import os
 import platform
@@ -281,10 +284,27 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
         f.write(f"Selesai        : {finished}\n")
         f.write(f"Python         : {sys.version.split()[0]} ({platform.python_implementation()})\n")
         f.write(f"Platform       : {platform.platform()}\n")
+        f.write(f"Prosesor       : {platform.processor() or platform.machine()}, "
+                f"{os.cpu_count()} core logis (BFS berjalan single-thread)\n")
         f.write(f"Goal state     : {GOAL_STATE}\n")
         f.write(f"Jumlah kasus   : {len(rows)}\n")
         f.write(f"Pengukuran     : waktu=time.perf_counter (median {TIMING_REPEATS}x, tanpa tracemalloc)\n")
-        f.write("                 memori=tracemalloc (puncak, run terpisah)\n\n")
+        f.write("                 memori=tracemalloc (puncak, run terpisah)\n")
+        f.write("Perintah       : python bfs_8puzzle.py\n\n")
+
+        f.write("KONFIGURASI PENGUJIAN\n")
+        for r in rows:
+            f.write(f"  {r['kasus']:<20} {r['state_awal']}  (solvable: {r['solvable']})\n")
+        f.write("  Label tingkat kesulitan ditentukan dari langkah solusi hasil BFS,\n"
+                "  bukan perkiraan.\n\n")
+
+        f.write("KETERBATASAN PENGUKURAN\n"
+                "  - Memori = puncak alokasi objek Python yang dilacak tracemalloc,\n"
+                "    bukan total RAM proses (interpreter Python tidak termasuk).\n"
+                "  - Waktu bergantung pada mesin dan beban sistem; karena itu diulang\n"
+                "    dan dilaporkan median, min, dan max.\n"
+                "  - Kasus tidak solvable dideteksi dengan paritas inversi sebelum BFS,\n"
+                "    sehingga BFS tidak dijalankan (state diperiksa = 0).\n\n")
 
         for r in rows:
             res = r["_result"]
@@ -312,7 +332,57 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
         f.write(table + "\n")
 
 
-def main():
+# ---------------------------------------------------------------------------
+# Mode demo (untuk demonstrasi program saat presentasi)
+# ---------------------------------------------------------------------------
+def parse_state(text):
+    """
+    Ubah teks menjadi state. Format yang diterima:
+    '123405678', '1,2,3,4,0,5,6,7,8', atau '1 2 3 4 0 5 6 7 8'.
+    """
+    cleaned = text.replace(",", " ").split()
+    if len(cleaned) == 1:
+        cleaned = list(cleaned[0])
+    try:
+        state = tuple(int(x) for x in cleaned)
+    except ValueError:
+        raise ValueError("State hanya boleh berisi angka 0-8.")
+    validate_state(state)
+    return state
+
+
+def demo(start, goal=GOAL_STATE):
+    """Selesaikan satu state dan tampilkan solusi langkah demi langkah."""
+    print("Initial state:")
+    print(format_board(start))
+    print("\nGoal state:")
+    print(format_board(goal))
+    print(f"\nJumlah inversi: {count_inversions(start)} -> "
+          f"{'solvable' if is_solvable(start, goal) else 'TIDAK solvable'}")
+
+    t0 = time.perf_counter()
+    result = bfs(start, goal)
+    elapsed = (time.perf_counter() - t0) * 1000
+
+    if not result["solved"]:
+        print("\nPuzzle tidak dapat mencapai goal (paritas inversi berbeda). BFS tidak dijalankan.")
+        return result
+
+    print(f"\nSolusi ditemukan: {result['steps']} langkah")
+    for i, s in enumerate(result["path"]):
+        label = "Awal" if i == 0 else f"Langkah {i}: kotak kosong {result['actions'][i - 1]}"
+        print(f"\n{label}")
+        print(format_board(s))
+
+    print(f"\nUrutan gerak     : {' '.join(result['actions']) or '-'}")
+    print(f"State diperiksa  : {result['states_examined']}")
+    print(f"State dibangkit  : {result['states_generated']}")
+    print(f"Max frontier     : {result['max_frontier']}")
+    print(f"Waktu            : {elapsed:.3f} ms")
+    return result
+
+
+def run_benchmark():
     started = datetime.now().isoformat(timespec="seconds")
     print("Analysis of BFS for the 8-Puzzle Problem")
     print(f"Goal state: {GOAL_STATE}\n")
@@ -333,5 +403,29 @@ def main():
     print(f"Log : {LOG_PATH}")
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="BFS untuk 8-Puzzle. Tanpa argumen: jalankan pengujian empiris.")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--demo", metavar="STATE",
+                       help="selesaikan satu state, contoh: --demo 123405678")
+    group.add_argument("--interaktif", action="store_true",
+                       help="masukkan initial state lewat keyboard")
+    args = parser.parse_args(argv)
+
+    try:
+        if args.demo:
+            demo(parse_state(args.demo))
+        elif args.interaktif:
+            text = input("Masukkan initial state (9 angka 0-8, 0 = kosong): ")
+            demo(parse_state(text))
+        else:
+            run_benchmark()
+    except ValueError as e:
+        print(f"Input tidak valid: {e}")
+        return 1
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

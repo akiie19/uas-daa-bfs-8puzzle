@@ -20,9 +20,13 @@ uas-daa-bfs-8puzzle/
 ## Cara menjalankan
 
 ```bash
-python -m unittest -v      # jalankan unit test
-python bfs_8puzzle.py      # jalankan pengujian, tulis ulang folder output/
+python -m unittest -v                     # jalankan unit test
+python bfs_8puzzle.py                     # jalankan pengujian, tulis ulang folder output/
+python bfs_8puzzle.py --demo 123405678    # demo: tampilkan solusi langkah demi langkah
+python bfs_8puzzle.py --interaktif        # demo: ketik initial state sendiri
 ```
+
+Mode `--demo` dan `--interaktif` dipakai untuk demonstrasi saat presentasi dan tidak mengubah folder `output/`.
 
 ## Metode pengukuran
 
