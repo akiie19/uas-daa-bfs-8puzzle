@@ -1,234 +1,173 @@
 LOG EKSEKUSI - Analysis of BFS for the 8-Puzzle Problem
 ============================================================
-Mulai          : 2026-12-18T10:08:45
-Selesai        : 2026-12-18T10:09:05
-Python         : 3.12.16 (CPython)
-Platform       : Linux-6.18.65-x86_64-with-glibc2.39
-Prosesor       : x86_64, 4 core logis (BFS berjalan single-thread)
-Goal state     : (1, 2, 3, 4, 5, 6, 7, 8, 0)
-Jumlah kasus   : 11
-Pengukuran     : waktu=time.perf_counter (median 5x, tanpa tracemalloc)
-                 memori=tracemalloc (puncak, run terpisah)
-Perintah       : python bfs_8puzzle.py
+Mulai      : 2026-12-18T10:12:03
+Selesai    : 2026-12-18T10:12:21
+Python     : 3.12.16 (CPython)
+Platform   : Linux-6.18.65-x86_64-with-glibc2.39
+Prosesor   : x86_64, 4 core logis
+Goal state : 123456780
+Perintah   : python bfs_8puzzle.py
 
-KONFIGURASI PENGUJIAN
-  K01_goal             123456780  (solvable: Ya)
-  K02_sangat_mudah     123456708  (solvable: Ya)
-  K03_mudah            123046758  (solvable: Ya)
-  K04_mudah            413726058  (solvable: Ya)
-  K05_sedang           162573048  (solvable: Ya)
-  K06_sedang           813402765  (solvable: Ya)
-  K07_sulit            316745028  (solvable: Ya)
-  K08_sulit            387512460  (solvable: Ya)
-  K09_sangat_sulit     518673024  (solvable: Ya)
-  K10_terberat         867254301  (solvable: Ya)
-  K11_tidak_solvable   123456870  (solvable: Tidak)
-  Label tingkat kesulitan ditentukan dari langkah solusi hasil BFS,
-  bukan perkiraan.
+METODE PENGUKURAN
+  - Waktu  : time.perf_counter, diulang 5x, dilaporkan median (ms).
+  - Memori : puncak alokasi tracemalloc pada run terpisah (KB).
+  - Langkah solusi dan state diperiksa dihitung langsung oleh BFS.
 
 KETERBATASAN PENGUKURAN
-  - Memori = puncak alokasi objek Python yang dilacak tracemalloc,
-    bukan total RAM proses (interpreter Python tidak termasuk).
-  - Waktu bergantung pada mesin dan beban sistem; karena itu diulang
-    dan dilaporkan median, min, dan max.
-  - Kasus tidak solvable dideteksi dengan paritas inversi sebelum BFS,
-    sehingga BFS tidak dijalankan (state diperiksa = 0).
+  - Memori tracemalloc hanya mencakup objek Python yang dialokasikan
+    selama BFS, bukan total RAM proses.
+  - Waktu bergantung pada mesin dan beban sistem saat pengujian.
+  - Kasus tidak solvable dikenali lewat paritas inversi sebelum BFS,
+    sehingga state diperiksa = 0.
 
+KONFIGURASI DAN HASIL PER KASUS
 ------------------------------------------------------------
-[K01_goal] state awal = 123456780
+[K01] initial state = 123456780
 1 2 3
 4 5 6
 7 8 _
-Solvable        : Ya
-Status          : Solved
-Langkah         : 0
+Jumlah inversi  : 0 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 0
 State diperiksa : 1
-State dibangkit : 1
-Max frontier    : 1
-Waktu (median)  : 0.018 ms (min 0.016, max 0.054, 5x)
-Memori puncak   : 1.22 KB
-Solusi          : 
+Waktu (median)  : 0.022 ms; tiap ulangan: [0.052, 0.022, 0.018, 0.094, 0.021]
+Memori puncak   : 1.02 KB
+Urutan langkah  : 
 ------------------------------------------------------------
-[K02_sangat_mudah] state awal = 123456708
+[K02] initial state = 123456708
 1 2 3
 4 5 6
 7 _ 8
-Solvable        : Ya
-Status          : Solved
-Langkah         : 1
+Jumlah inversi  : 0 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 1
 State diperiksa : 4
-State dibangkit : 8
-Max frontier    : 5
-Waktu (median)  : 0.028 ms (min 0.027, max 0.049, 5x)
-Memori puncak   : 2.44 KB
-Solusi          : RIGHT
-Jejak papan:
-  (0) awal
-      1 2 3
-      4 5 6
-      7 _ 8
-  (1) RIGHT
-      1 2 3
-      4 5 6
-      7 8 _
+Waktu (median)  : 0.031 ms; tiap ulangan: [0.057, 0.031, 0.033, 0.027, 0.027]
+Memori puncak   : 2.12 KB
+Urutan langkah  : RIGHT
 ------------------------------------------------------------
-[K03_mudah] state awal = 123046758
+[K03] initial state = 123046758
 1 2 3
 _ 4 6
 7 5 8
-Solvable        : Ya
-Status          : Solved
-Langkah         : 3
+Jumlah inversi  : 2 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 3
 State diperiksa : 17
-State dibangkit : 30
-Max frontier    : 14
-Waktu (median)  : 0.083 ms (min 0.067, max 0.098, 5x)
-Memori puncak   : 2.88 KB
-Solusi          : RIGHT DOWN RIGHT
-Jejak papan:
-  (0) awal
-      1 2 3
-      _ 4 6
-      7 5 8
-  (1) RIGHT
-      1 2 3
-      4 _ 6
-      7 5 8
-  (2) DOWN
-      1 2 3
-      4 5 6
-      7 _ 8
-  (3) RIGHT
-      1 2 3
-      4 5 6
-      7 8 _
+Waktu (median)  : 0.074 ms; tiap ulangan: [0.085, 0.074, 0.068, 0.066, 0.109]
+Memori puncak   : 2.67 KB
+Urutan langkah  : RIGHT DOWN RIGHT
 ------------------------------------------------------------
-[K04_mudah] state awal = 413726058
+[K04] initial state = 413726058
 4 1 3
 7 2 6
 _ 5 8
-Solvable        : Ya
-Status          : Solved
-Langkah         : 6
+Jumlah inversi  : 8 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 6
 State diperiksa : 53
-State dibangkit : 91
-Max frontier    : 39
-Waktu (median)  : 0.195 ms (min 0.178, max 0.219, 5x)
-Memori puncak   : 8.42 KB
-Solusi          : UP UP RIGHT DOWN DOWN RIGHT
+Waktu (median)  : 0.182 ms; tiap ulangan: [0.202, 0.177, 0.181, 0.209, 0.182]
+Memori puncak   : 8.22 KB
+Urutan langkah  : UP UP RIGHT DOWN DOWN RIGHT
 ------------------------------------------------------------
-[K05_sedang] state awal = 162573048
+[K05] initial state = 162573048
 1 6 2
 5 7 3
 _ 4 8
-Solvable        : Ya
-Status          : Solved
-Langkah         : 10
+Jumlah inversi  : 8 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 10
 State diperiksa : 599
-State dibangkit : 956
-Max frontier    : 358
-Waktu (median)  : 1.946 ms (min 1.903, max 2.346, 5x)
-Memori puncak   : 57.4 KB
-Solusi          : RIGHT UP UP RIGHT DOWN LEFT LEFT DOWN RIGHT RIGHT
+Waktu (median)  : 1.923 ms; tiap ulangan: [2.314, 1.923, 1.916, 1.892, 1.964]
+Memori puncak   : 57.17 KB
+Urutan langkah  : RIGHT UP UP RIGHT DOWN LEFT LEFT DOWN RIGHT RIGHT
 ------------------------------------------------------------
-[K06_sedang] state awal = 813402765
+[K06] initial state = 813402765
 8 1 3
 4 _ 2
 7 6 5
-Solvable        : Ya
-Status          : Solved
-Langkah         : 14
+Jumlah inversi  : 12 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 14
 State diperiksa : 5961
-State dibangkit : 9021
-Max frontier    : 3061
-Waktu (median)  : 22.392 ms (min 22.201, max 24.134, 5x)
-Memori puncak   : 1470.59 KB
-Solusi          : RIGHT DOWN LEFT LEFT UP UP RIGHT DOWN LEFT DOWN RIGHT UP RIGHT DOWN
+Waktu (median)  : 22.824 ms; tiap ulangan: [24.4, 22.17, 22.351, 22.824, 22.831]
+Memori puncak   : 1470.34 KB
+Urutan langkah  : RIGHT DOWN LEFT LEFT UP UP RIGHT DOWN LEFT DOWN RIGHT UP RIGHT DOWN
 ------------------------------------------------------------
-[K07_sulit] state awal = 316745028
+[K07] initial state = 316745028
 3 1 6
 7 4 5
 _ 2 8
-Solvable        : Ya
-Status          : Solved
-Langkah         : 18
+Jumlah inversi  : 10 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 18
 State diperiksa : 20827
-State dibangkit : 30897
-Max frontier    : 10071
-Waktu (median)  : 82.203 ms (min 82.057, max 86.657, 5x)
-Memori puncak   : 6104.24 KB
-Solusi          : UP RIGHT DOWN LEFT UP RIGHT UP LEFT DOWN RIGHT RIGHT UP LEFT LEFT DOWN DOWN RIGHT RIGHT
+Waktu (median)  : 81.807 ms; tiap ulangan: [82.776, 82.13, 81.624, 81.807, 80.772]
+Memori puncak   : 6103.98 KB
+Urutan langkah  : UP RIGHT DOWN LEFT UP RIGHT UP LEFT DOWN RIGHT RIGHT UP LEFT LEFT DOWN DOWN RIGHT RIGHT
 ------------------------------------------------------------
-[K08_sulit] state awal = 387512460
+[K08] initial state = 387512460
 3 8 7
 5 1 2
 4 6 _
-Solvable        : Ya
-Status          : Solved
-Langkah         : 22
+Jumlah inversi  : 16 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 22
 State diperiksa : 94146
-State dibangkit : 114876
-Max frontier    : 23976
-Waktu (median)  : 381.333 ms (min 377.297, max 433.54, 5x)
-Memori puncak   : 23815.27 KB
-Solusi          : LEFT LEFT UP RIGHT UP LEFT DOWN DOWN RIGHT UP RIGHT UP LEFT DOWN RIGHT DOWN LEFT UP LEFT DOWN RIGHT RIGHT
+Waktu (median)  : 378.091 ms; tiap ulangan: [384.889, 379.227, 376.452, 378.091, 373.795]
+Memori puncak   : 23815.01 KB
+Urutan langkah  : LEFT LEFT UP RIGHT UP LEFT DOWN DOWN RIGHT UP RIGHT UP LEFT DOWN RIGHT DOWN LEFT UP LEFT DOWN RIGHT RIGHT
 ------------------------------------------------------------
-[K09_sangat_sulit] state awal = 518673024
+[K09] initial state = 518673024
 5 1 8
 6 7 3
 _ 2 4
-Solvable        : Ya
-Status          : Solved
-Langkah         : 26
+Jumlah inversi  : 16 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 26
 State diperiksa : 163696
-State dibangkit : 174134
-Max frontier    : 24053
-Waktu (median)  : 657.386 ms (min 652.78, max 725.518, 5x)
-Memori puncak   : 33455.07 KB
-Solusi          : UP RIGHT DOWN LEFT UP RIGHT UP LEFT DOWN RIGHT RIGHT UP LEFT DOWN RIGHT DOWN LEFT UP RIGHT UP LEFT LEFT DOWN RIGHT RIGHT DOWN
+Waktu (median)  : 659.991 ms; tiap ulangan: [663.442, 665.239, 659.991, 649.955, 653.159]
+Memori puncak   : 33454.81 KB
+Urutan langkah  : UP RIGHT DOWN LEFT UP RIGHT UP LEFT DOWN RIGHT RIGHT UP LEFT DOWN RIGHT DOWN LEFT UP RIGHT UP LEFT LEFT DOWN RIGHT RIGHT DOWN
 ------------------------------------------------------------
-[K10_terberat] state awal = 867254301
+[K10] initial state = 867254301
 8 6 7
 2 5 4
 3 _ 1
-Solvable        : Ya
-Status          : Solved
-Langkah         : 31
+Jumlah inversi  : 24 (solvable)
+Solusi?         : Ya
+Langkah solusi  : 31
 State diperiksa : 181439
-State dibangkit : 181440
-Max frontier    : 25134
-Waktu (median)  : 736.162 ms (min 728.739, max 753.357, 5x)
-Memori puncak   : 43787.99 KB
-Solusi          : UP UP LEFT DOWN DOWN RIGHT RIGHT UP UP LEFT DOWN LEFT DOWN RIGHT RIGHT UP UP LEFT DOWN LEFT DOWN RIGHT RIGHT UP UP LEFT LEFT DOWN DOWN RIGHT RIGHT
+Waktu (median)  : 713.656 ms; tiap ulangan: [745.887, 711.921, 713.656, 711.416, 741.068]
+Memori puncak   : 43787.76 KB
+Urutan langkah  : UP UP LEFT DOWN DOWN RIGHT RIGHT UP UP LEFT DOWN LEFT DOWN RIGHT RIGHT UP UP LEFT DOWN LEFT DOWN RIGHT RIGHT UP UP LEFT LEFT DOWN DOWN RIGHT RIGHT
 ------------------------------------------------------------
-[K11_tidak_solvable] state awal = 123456870
+[K11] initial state = 123456870
 1 2 3
 4 5 6
 8 7 _
-Solvable        : Tidak
-Status          : Unsolvable
-Langkah         : -
+Jumlah inversi  : 1 (tidak solvable)
+Solusi?         : Tidak
+Langkah solusi  : -
 State diperiksa : 0
-State dibangkit : 0
-Max frontier    : 0
-Waktu (median)  : 0.014 ms (min 0.014, max 0.028, 5x)
+Waktu (median)  : 0.014 ms; tiap ulangan: [0.031, 0.015, 0.014, 0.013, 0.014]
 Memori puncak   : 0.41 KB
-Solusi          : -
+Urutan langkah  : -
 ------------------------------------------------------------
 
 RINGKASAN
-+--------------------+------------+------------+---------+-----------------+--------------+-------------------+-------------+
-| Kasus              | State Awal | Status     | Langkah | State Diperiksa | Max Frontier | Waktu Median (ms) | Memori (KB) |
-+--------------------+------------+------------+---------+-----------------+--------------+-------------------+-------------+
-| K01_goal           | 123456780  | Solved     |       0 |               1 |            1 |             0.018 |        1.22 |
-| K02_sangat_mudah   | 123456708  | Solved     |       1 |               4 |            5 |             0.028 |        2.44 |
-| K03_mudah          | 123046758  | Solved     |       3 |              17 |           14 |             0.083 |        2.88 |
-| K04_mudah          | 413726058  | Solved     |       6 |              53 |           39 |             0.195 |        8.42 |
-| K05_sedang         | 162573048  | Solved     |      10 |             599 |          358 |             1.946 |        57.4 |
-| K06_sedang         | 813402765  | Solved     |      14 |            5961 |         3061 |            22.392 |     1470.59 |
-| K07_sulit          | 316745028  | Solved     |      18 |           20827 |        10071 |            82.203 |     6104.24 |
-| K08_sulit          | 387512460  | Solved     |      22 |           94146 |        23976 |           381.333 |    23815.27 |
-| K09_sangat_sulit   | 518673024  | Solved     |      26 |          163696 |        24053 |           657.386 |    33455.07 |
-| K10_terberat       | 867254301  | Solved     |      31 |          181439 |        25134 |           736.162 |    43787.99 |
-| K11_tidak_solvable | 123456870  | Unsolvable | -       |               0 |            0 |             0.014 |        0.41 |
-+--------------------+------------+------------+---------+-----------------+--------------+-------------------+-------------+
++-------+---------------+---------+----------------+-----------------+------------+-------------+
+| Kasus | Initial State | Solusi? | Langkah Solusi | State Diperiksa | Waktu (ms) | Memori (KB) |
++-------+---------------+---------+----------------+-----------------+------------+-------------+
+| K01   | 123456780     | Ya      |              0 |               1 |      0.022 |        1.02 |
+| K02   | 123456708     | Ya      |              1 |               4 |      0.031 |        2.12 |
+| K03   | 123046758     | Ya      |              3 |              17 |      0.074 |        2.67 |
+| K04   | 413726058     | Ya      |              6 |              53 |      0.182 |        8.22 |
+| K05   | 162573048     | Ya      |             10 |             599 |      1.923 |       57.17 |
+| K06   | 813402765     | Ya      |             14 |            5961 |     22.824 |     1470.34 |
+| K07   | 316745028     | Ya      |             18 |           20827 |     81.807 |     6103.98 |
+| K08   | 387512460     | Ya      |             22 |           94146 |    378.091 |    23815.01 |
+| K09   | 518673024     | Ya      |             26 |          163696 |    659.991 |    33454.81 |
+| K10   | 867254301     | Ya      |             31 |          181439 |    713.656 |    43787.76 |
+| K11   | 123456870     | Tidak   | -              |               0 |      0.014 |        0.41 |
++-------+---------------+---------+----------------+-----------------+------------+-------------+
