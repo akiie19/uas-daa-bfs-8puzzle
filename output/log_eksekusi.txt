@@ -1,10 +1,10 @@
 LOG EKSEKUSI - Analysis of BFS for the 8-Puzzle Problem
 ============================================================
-Mulai      : 2026-12-18T10:14:22
-Selesai    : 2026-12-18T10:14:40
-Python     : 3.12.16 (CPython)
-Platform   : Linux-6.18.65-x86_64-with-glibc2.39
-Prosesor   : x86_64, 4 core logis
+Mulai      : 2026-12-18T17:29:18
+Selesai    : 2026-12-18T17:29:24
+Python     : 3.13.7 (CPython)
+Platform   : Windows-11-10.0.26300-SP0
+Prosesor   : Intel64 Family 6 Model 154 Stepping 3, GenuineIntel, 16 core logis
 Goal state : 123456780
 Perintah   : python bfs_8puzzle.py
 
@@ -30,7 +30,7 @@ Jumlah inversi  : 0 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 0
 State diperiksa : 1
-Waktu (median)  : 0.018 ms; tiap ulangan: [0.049, 0.03, 0.018, 0.016, 0.016]
+Waktu (median)  : 0.008 ms; tiap ulangan: [0.026, 0.011, 0.008, 0.008, 0.007]
 Memori puncak   : 1.02 KB
 Urutan langkah  : (tidak ada, initial state sudah sama dengan goal)
 ------------------------------------------------------------
@@ -42,8 +42,8 @@ Jumlah inversi  : 0 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 1
 State diperiksa : 4
-Waktu (median)  : 0.034 ms; tiap ulangan: [0.049, 0.036, 0.034, 0.027, 0.026]
-Memori puncak   : 2.12 KB
+Waktu (median)  : 0.012 ms; tiap ulangan: [0.035, 0.018, 0.012, 0.01, 0.011]
+Memori puncak   : 2.02 KB
 Urutan langkah  : RIGHT
 ------------------------------------------------------------
 [K03] initial state = 123046758
@@ -54,7 +54,7 @@ Jumlah inversi  : 2 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 3
 State diperiksa : 17
-Waktu (median)  : 0.072 ms; tiap ulangan: [0.099, 0.121, 0.072, 0.066, 0.066]
+Waktu (median)  : 0.028 ms; tiap ulangan: [0.039, 0.03, 0.028, 0.027, 0.027]
 Memori puncak   : 2.67 KB
 Urutan langkah  : RIGHT DOWN RIGHT
 ------------------------------------------------------------
@@ -66,7 +66,7 @@ Jumlah inversi  : 8 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 6
 State diperiksa : 53
-Waktu (median)  : 0.188 ms; tiap ulangan: [0.202, 0.188, 0.212, 0.182, 0.177]
+Waktu (median)  : 0.068 ms; tiap ulangan: [0.085, 0.077, 0.068, 0.068, 0.067]
 Memori puncak   : 8.22 KB
 Urutan langkah  : UP UP RIGHT DOWN DOWN RIGHT
 ------------------------------------------------------------
@@ -78,7 +78,7 @@ Jumlah inversi  : 8 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 10
 State diperiksa : 599
-Waktu (median)  : 1.966 ms; tiap ulangan: [2.337, 1.984, 1.966, 1.88, 1.939]
+Waktu (median)  : 0.718 ms; tiap ulangan: [0.922, 0.725, 0.718, 0.718, 0.7]
 Memori puncak   : 57.17 KB
 Urutan langkah  : RIGHT UP UP RIGHT DOWN LEFT LEFT DOWN RIGHT RIGHT
 ------------------------------------------------------------
@@ -90,8 +90,8 @@ Jumlah inversi  : 12 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 14
 State diperiksa : 5961
-Waktu (median)  : 22.516 ms; tiap ulangan: [23.962, 22.028, 21.92, 22.898, 22.516]
-Memori puncak   : 1470.34 KB
+Waktu (median)  : 8.335 ms; tiap ulangan: [11.082, 9.122, 8.335, 8.198, 7.998]
+Memori puncak   : 1465.93 KB
 Urutan langkah  : RIGHT DOWN LEFT LEFT UP UP RIGHT DOWN LEFT DOWN RIGHT UP RIGHT DOWN
 ------------------------------------------------------------
 [K07] initial state = 316745028
@@ -102,7 +102,7 @@ Jumlah inversi  : 10 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 18
 State diperiksa : 20827
-Waktu (median)  : 80.542 ms; tiap ulangan: [82.835, 81.045, 80.082, 80.522, 80.542]
+Waktu (median)  : 30.37 ms; tiap ulangan: [33.749, 30.37, 31.898, 28.999, 29.881]
 Memori puncak   : 6103.98 KB
 Urutan langkah  : UP RIGHT DOWN LEFT UP RIGHT UP LEFT DOWN RIGHT RIGHT UP LEFT LEFT DOWN DOWN RIGHT RIGHT
 ------------------------------------------------------------
@@ -114,7 +114,7 @@ Jumlah inversi  : 16 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 22
 State diperiksa : 94146
-Waktu (median)  : 376.817 ms; tiap ulangan: [384.35, 374.558, 375.208, 394.963, 376.817]
+Waktu (median)  : 138.755 ms; tiap ulangan: [152.827, 135.002, 141.16, 138.755, 136.444]
 Memori puncak   : 23815.01 KB
 Urutan langkah  : LEFT LEFT UP RIGHT UP LEFT DOWN DOWN RIGHT UP RIGHT UP LEFT DOWN RIGHT DOWN LEFT UP LEFT DOWN RIGHT RIGHT
 ------------------------------------------------------------
@@ -126,7 +126,7 @@ Jumlah inversi  : 16 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 26
 State diperiksa : 163696
-Waktu (median)  : 664.73 ms; tiap ulangan: [664.939, 664.593, 664.73, 673.081, 650.038]
+Waktu (median)  : 267.896 ms; tiap ulangan: [279.963, 267.896, 272.543, 257.99, 240.537]
 Memori puncak   : 33454.81 KB
 Urutan langkah  : UP RIGHT DOWN LEFT UP RIGHT UP LEFT DOWN RIGHT RIGHT UP LEFT DOWN RIGHT DOWN LEFT UP RIGHT UP LEFT LEFT DOWN RIGHT RIGHT DOWN
 ------------------------------------------------------------
@@ -138,7 +138,7 @@ Jumlah inversi  : 24 (solvable)
 Solusi?         : Ya
 Langkah solusi  : 31
 State diperiksa : 181439
-Waktu (median)  : 715.495 ms; tiap ulangan: [746.882, 714.348, 715.214, 715.495, 718.487]
+Waktu (median)  : 269.082 ms; tiap ulangan: [269.082, 271.868, 274.042, 264.27, 267.147]
 Memori puncak   : 43787.76 KB
 Urutan langkah  : UP UP LEFT DOWN DOWN RIGHT RIGHT UP UP LEFT DOWN LEFT DOWN RIGHT RIGHT UP UP LEFT DOWN LEFT DOWN RIGHT RIGHT UP UP LEFT LEFT DOWN DOWN RIGHT RIGHT
 ------------------------------------------------------------
@@ -150,7 +150,7 @@ Jumlah inversi  : 1 (tidak solvable)
 Solusi?         : Tidak
 Langkah solusi  : -
 State diperiksa : 0
-Waktu (median)  : 0.014 ms; tiap ulangan: [0.028, 0.015, 0.014, 0.013, 0.013]
+Waktu (median)  : 0.006 ms; tiap ulangan: [0.022, 0.007, 0.006, 0.006, 0.006]
 Memori puncak   : 0.41 KB
 Urutan langkah  : -
 ------------------------------------------------------------
@@ -159,15 +159,15 @@ RINGKASAN
 +-------+---------------+---------+----------------+-----------------+------------+-------------+
 | Kasus | Initial State | Solusi? | Langkah Solusi | State Diperiksa | Waktu (ms) | Memori (KB) |
 +-------+---------------+---------+----------------+-----------------+------------+-------------+
-| K01   | 123456780     | Ya      |              0 |               1 |      0.018 |        1.02 |
-| K02   | 123456708     | Ya      |              1 |               4 |      0.034 |        2.12 |
-| K03   | 123046758     | Ya      |              3 |              17 |      0.072 |        2.67 |
-| K04   | 413726058     | Ya      |              6 |              53 |      0.188 |        8.22 |
-| K05   | 162573048     | Ya      |             10 |             599 |      1.966 |       57.17 |
-| K06   | 813402765     | Ya      |             14 |            5961 |     22.516 |     1470.34 |
-| K07   | 316745028     | Ya      |             18 |           20827 |     80.542 |     6103.98 |
-| K08   | 387512460     | Ya      |             22 |           94146 |    376.817 |    23815.01 |
-| K09   | 518673024     | Ya      |             26 |          163696 |     664.73 |    33454.81 |
-| K10   | 867254301     | Ya      |             31 |          181439 |    715.495 |    43787.76 |
-| K11   | 123456870     | Tidak   | -              |               0 |      0.014 |        0.41 |
+| K01   | 123456780     | Ya      |              0 |               1 |      0.008 |        1.02 |
+| K02   | 123456708     | Ya      |              1 |               4 |      0.012 |        2.02 |
+| K03   | 123046758     | Ya      |              3 |              17 |      0.028 |        2.67 |
+| K04   | 413726058     | Ya      |              6 |              53 |      0.068 |        8.22 |
+| K05   | 162573048     | Ya      |             10 |             599 |      0.718 |       57.17 |
+| K06   | 813402765     | Ya      |             14 |            5961 |      8.335 |     1465.93 |
+| K07   | 316745028     | Ya      |             18 |           20827 |      30.37 |     6103.98 |
+| K08   | 387512460     | Ya      |             22 |           94146 |    138.755 |    23815.01 |
+| K09   | 518673024     | Ya      |             26 |          163696 |    267.896 |    33454.81 |
+| K10   | 867254301     | Ya      |             31 |          181439 |    269.082 |    43787.76 |
+| K11   | 123456870     | Tidak   | -              |               0 |      0.006 |        0.41 |
 +-------+---------------+---------+----------------+-----------------+------------+-------------+
