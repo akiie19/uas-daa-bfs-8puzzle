@@ -1,7 +1,7 @@
-# Program BFS untuk 8-Puzzle - Proyek UAS Desain dan Analisis Algoritma (DAA)
-# Cara menjalankan:
-#   python bfs_8puzzle.py                  -> jalanin semua kasus uji + simpan ke output/
-#   python bfs_8puzzle.py --demo 123046758 -> tampilkan langkah penyelesaian 1 kasus
+# Program BFS untuk 8-Puzzle (Proyek UAS Desain dan Analisis Algoritma)
+# Penggunaan:
+#   python bfs_8puzzle.py                  -> jalankan semua kasus uji, simpan CSV/log/grafik ke output/
+#   python bfs_8puzzle.py --demo 123046758 -> tampilkan langkah penyelesaian satu kasus
 
 import argparse
 import csv
@@ -21,7 +21,7 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 CSV_PATH = os.path.join(OUTPUT_DIR, "hasil_pengujian_bfs.csv")
 LOG_PATH = os.path.join(OUTPUT_DIR, "log_eksekusi.txt")
 
-# perubahan koordinat (baris, kolom) untuk gerakan kotak kosong
+# Perubahan (baris, kolom) mengikuti arah gerak kotak kosong (0).
 MOVES = (
     ("UP", -1, 0),
     ("DOWN", 1, 0),
@@ -29,7 +29,7 @@ MOVES = (
     ("RIGHT", 0, 1),
 )
 
-# daftar kasus uji: K01-K10 solvable (0 sampai 31 langkah), K11 tidak solvable
+# K01-K10 solvable (kedalaman solusi 0 sampai 31 langkah), K11 tidak solvable.
 TEST_CASES = [
     ("K01", (1, 2, 3, 4, 5, 6, 7, 8, 0)),
     ("K02", (1, 2, 3, 4, 5, 6, 7, 0, 8)),
@@ -47,14 +47,12 @@ TEST_CASES = [
 TIMING_REPEATS = 5
 
 
-# bagian aturan papan & fungsi BFS
-
 def validate_state(state):
-    # pastikan input berupa tuple berisi angka 0-8 tanpa duplikat
     if not isinstance(state, tuple):
         raise ValueError("State harus berupa tuple.")
     if len(state) != BOARD_SIZE * BOARD_SIZE:
         raise ValueError("State harus berisi tepat 9 elemen.")
+    # bool merupakan subclass dari int di Python sehingga perlu ditolak eksplisit.
     if not all(isinstance(x, int) and not isinstance(x, bool) for x in state):
         raise ValueError("Semua elemen state harus integer.")
     if sorted(state) != list(range(9)):
@@ -63,7 +61,7 @@ def validate_state(state):
 
 
 def count_inversions(state):
-    # hitung pasangan angka yang terbalik urutannya (angka 0 dilewati)
+    # Kotak kosong (0) diabaikan karena bukan ubin bernomor.
     tiles = [x for x in state if x != 0]
     inv = 0
     for i in range(len(tiles)):
@@ -74,12 +72,11 @@ def count_inversions(state):
 
 
 def is_solvable(state, goal=GOAL_STATE):
-    # untuk papan 3x3, paritas inversi state awal harus sama dengan goal
+    # Pada papan berlebar ganjil (3x3), gerak sah tidak pernah mengubah paritas inversi.
     return count_inversions(state) % 2 == count_inversions(goal) % 2
 
 
 def find_blank(state):
-    # cari posisi kotak kosong (0) dalam bentuk (baris, kolom)
     return divmod(state.index(0), BOARD_SIZE)
 
 
@@ -98,7 +95,6 @@ def get_neighbors(state):
 
 
 def reconstruct_path(parents, goal):
-    # telusuri balik dari goal ke state awal lewat catatan parent
     actions = []
     states = [goal]
     current = goal
@@ -122,14 +118,17 @@ def bfs(start, goal=GOAL_STATE):
         "path": [],
         "steps": None,
         "states_examined": 0,
+        "states_discovered": 0,
+        "max_queue_size": 0,
     }
 
-    # kalau dari awal tidak solvable, langsung berhenti tanpa telusur queue
     if not is_solvable(start, goal):
         return result
 
     queue = deque([start])
-    parents = {start: None}  # dipakai sebagai visited sekaligus penyimpan parent
+    # Satu dictionary dipakai sekaligus sebagai penanda visited O(1) dan penyimpan parent.
+    parents = {start: None}
+    max_queue = 1
 
     while queue:
         state = queue.popleft()
@@ -137,14 +136,24 @@ def bfs(start, goal=GOAL_STATE):
 
         if state == goal:
             actions, path = reconstruct_path(parents, state)
-            result.update(solved=True, actions=actions, path=path, steps=len(actions))
+            result.update(
+                solved=True,
+                actions=actions,
+                path=path,
+                steps=len(actions),
+                states_discovered=len(parents),
+                max_queue_size=max_queue,
+            )
             return result
 
         for action, nxt in get_neighbors(state):
             if nxt not in parents:
                 parents[nxt] = (state, action)
                 queue.append(nxt)
+        if len(queue) > max_queue:
+            max_queue = len(queue)
 
+    result.update(states_discovered=len(parents), max_queue_size=max_queue)
     return result
 
 
@@ -156,10 +165,7 @@ def format_board(state):
     return "\n".join(rows)
 
 
-# bagian pengujian & pencatatan hasil
-
 def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
-    # waktu dan memori diukur terpisah supaya tracemalloc tidak bikin waktu melambat
     repeats = max(1, int(repeats))
     times = []
     result = None
@@ -168,6 +174,7 @@ def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
         result = bfs(start, goal)
         times.append(time.perf_counter() - t0)
 
+    # Ukur memori pada eksekusi terpisah agar overhead tracemalloc tidak memengaruhi waktu.
     tracemalloc.start()
     bfs(start, goal)
     _, peak = tracemalloc.get_traced_memory()
@@ -176,9 +183,12 @@ def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
     return {
         "kasus": name,
         "initial_state": "".join(str(x) for x in start),
+        "inversi": count_inversions(start),
         "solusi_ditemukan": "Ya" if result["solved"] else "Tidak",
         "langkah_solusi": result["steps"] if result["steps"] is not None else "-",
         "state_diperiksa": result["states_examined"],
+        "state_ditemukan": result["states_discovered"],
+        "queue_puncak": result["max_queue_size"],
         "waktu_ms": round(statistics.median(times) * 1000, 3),
         "memori_kb": round(peak / 1024, 2),
         "_times_ms": [round(t * 1000, 3) for t in times],
@@ -187,16 +197,27 @@ def run_experiment(name, start, goal=GOAL_STATE, repeats=TIMING_REPEATS):
 
 
 CSV_FIELDS = [
-    "kasus", "initial_state", "solusi_ditemukan", "langkah_solusi",
-    "state_diperiksa", "waktu_ms", "memori_kb",
+    "kasus",
+    "initial_state",
+    "inversi",
+    "solusi_ditemukan",
+    "langkah_solusi",
+    "state_diperiksa",
+    "state_ditemukan",
+    "queue_puncak",
+    "waktu_ms",
+    "memori_kb",
 ]
 
 TABLE_HEADERS = {
     "kasus": "Kasus",
     "initial_state": "Initial State",
+    "inversi": "Inversi",
     "solusi_ditemukan": "Solusi?",
-    "langkah_solusi": "Langkah Solusi",
+    "langkah_solusi": "Langkah",
     "state_diperiksa": "State Diperiksa",
+    "state_ditemukan": "State Ditemukan",
+    "queue_puncak": "Queue Puncak",
     "waktu_ms": "Waktu (ms)",
     "memori_kb": "Memori (KB)",
 }
@@ -226,8 +247,8 @@ def write_csv(rows, path=CSV_PATH):
 def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write("LOG EKSEKUSI - Analysis of BFS for the 8-Puzzle Problem\n")
-        f.write("=" * 60 + "\n")
+        f.write("LOG EKSEKUSI: Analysis of BFS for the 8-Puzzle Problem\n")
+        f.write("=" * 72 + "\n")
         f.write(f"Mulai      : {started}\n")
         f.write(f"Selesai    : {finished}\n")
         f.write(f"Python     : {sys.version.split()[0]} ({platform.python_implementation()})\n")
@@ -239,28 +260,31 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
 
         f.write("METODE PENGUKURAN\n"
                 f"  - Waktu  : time.perf_counter, diulang {TIMING_REPEATS}x, dilaporkan median (ms).\n"
-                "  - Memori : puncak alokasi tracemalloc pada run terpisah (KB).\n"
-                "  - Langkah solusi dan state diperiksa dihitung langsung oleh BFS.\n\n")
+                "  - Memori : puncak alokasi tracemalloc pada eksekusi terpisah (KB).\n"
+                "  - Langkah solusi, state diperiksa, state ditemukan, dan queue puncak\n"
+                "    dihitung langsung selama penelusuran BFS.\n\n")
 
         f.write("KETERBATASAN PENGUKURAN\n"
                 "  - Memori tracemalloc hanya mencakup objek Python yang dialokasikan\n"
-                "    selama BFS, bukan total RAM proses.\n"
-                "  - Waktu bergantung pada mesin dan beban sistem saat pengujian.\n"
-                "  - Kasus tidak solvable dikenali lewat paritas inversi sebelum BFS,\n"
-                "    sehingga state diperiksa = 0.\n\n")
+                "    selama BFS berjalan, bukan total RAM proses sistem operasi.\n"
+                "  - Waktu eksekusi bergantung pada perangkat keras dan beban sistem.\n"
+                "  - Kasus tidak solvable dihentikan melalui uji paritas inversi sebelum\n"
+                "    penelusuran queue dimulai, sehingga state diperiksa = 0.\n\n")
 
         f.write("KONFIGURASI DAN HASIL PER KASUS\n")
         for r in rows:
             res = r["_result"]
             start = tuple(int(c) for c in r["initial_state"])
-            f.write("-" * 60 + "\n")
+            f.write("-" * 72 + "\n")
             f.write(f"[{r['kasus']}] initial state = {r['initial_state']}\n")
             f.write(format_board(start) + "\n")
-            f.write(f"Jumlah inversi  : {count_inversions(start)} "
+            f.write(f"Jumlah inversi  : {r['inversi']} "
                     f"({'solvable' if is_solvable(start) else 'tidak solvable'})\n")
             f.write(f"Solusi?         : {r['solusi_ditemukan']}\n")
             f.write(f"Langkah solusi  : {r['langkah_solusi']}\n")
             f.write(f"State diperiksa : {r['state_diperiksa']}\n")
+            f.write(f"State ditemukan : {r['state_ditemukan']}\n")
+            f.write(f"Queue puncak    : {r['queue_puncak']}\n")
             f.write(f"Waktu (median)  : {r['waktu_ms']} ms; tiap ulangan: {r['_times_ms']}\n")
             f.write(f"Memori puncak   : {r['memori_kb']} KB\n")
             if not res["solved"]:
@@ -270,8 +294,150 @@ def write_log(rows, table, path=LOG_PATH, started=None, finished=None):
             else:
                 urutan = " ".join(res["actions"])
             f.write(f"Urutan langkah  : {urutan}\n")
-        f.write("-" * 60 + "\n\nRINGKASAN\n")
+        f.write("-" * 72 + "\n\nRINGKASAN\n")
         f.write(table + "\n")
+
+
+def write_charts(rows, out_dir=OUTPUT_DIR):
+    # Impor opsional agar solver BFS tetap berjalan di lingkungan tanpa matplotlib.
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import matplotlib.ticker as ticker
+    except ImportError:
+        return []
+
+    os.makedirs(out_dir, exist_ok=True)
+    solvable = [r for r in rows if r["solusi_ditemukan"] == "Ya"]
+    if not solvable:
+        return []
+
+    navy, rust, slate, grid_c = "#1B365D", "#B84A27", "#5C6773", "#D9DEE3"
+    steps = [int(r["langkah_solusi"]) for r in solvable]
+    examined = [int(r["state_diperiksa"]) for r in solvable]
+    discovered = [int(r["state_ditemukan"]) for r in solvable]
+    peak_q = [int(r["queue_puncak"]) for r in solvable]
+    times = [float(r["waktu_ms"]) for r in solvable]
+    mem_kb = [float(r["memori_kb"]) for r in solvable]
+    mem_mb = [m / 1024.0 for m in mem_kb]
+
+    def style_ax(ax):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color("#333333")
+        ax.spines["bottom"].set_color("#333333")
+        ax.grid(True, linestyle="--", linewidth=0.6, color=grid_c, alpha=0.9)
+        ax.set_axisbelow(True)
+
+    saved = []
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=220)
+    fig.patch.set_facecolor("white")
+    style_ax(ax1)
+    ax1.axhline(181440, color=slate, linestyle=":", linewidth=1.2, label="Batas ruang solvable (181.440)")
+    ax1.plot(steps, discovered, marker="o", linewidth=2.0, markersize=5.5, color=navy, label="State ditemukan (visited)")
+    ax1.plot(steps, examined, marker="s", linewidth=1.7, markersize=4.8, linestyle="--", color="#3B6E8C", label="State diperiksa (dequeue)")
+    ax1.plot(steps, peak_q, marker="^", linewidth=1.8, markersize=5.2, color=rust, label="Queue puncak (frontier)")
+    ax1.set_title("A. Skala Linear: Lonjakan & Saturasi Ruang State", fontsize=10.5, fontweight="bold", pad=10, color="#111111")
+    ax1.set_xlabel("Kedalaman solusi optimal d (langkah)", fontsize=9.5)
+    ax1.set_ylabel("Jumlah state", fontsize=9.5)
+    ax1.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{int(x):,}".replace(",", ".")))
+    ax1.set_xticks(steps)
+    ax1.legend(frameon=True, facecolor="white", edgecolor=grid_c, fontsize=8.2, loc="upper left")
+
+    style_ax(ax2)
+    ax2.plot(steps, discovered, marker="o", linewidth=2.0, markersize=5.5, color=navy, label="State ditemukan (visited)")
+    ax2.plot(steps, peak_q, marker="^", linewidth=1.8, markersize=5.2, color=rust, label="Queue puncak (frontier)")
+    ax2.set_yscale("log")
+    ax2.set_title("B. Skala Logaritmik: Laju Eksponensial per Kedalaman", fontsize=10.5, fontweight="bold", pad=10, color="#111111")
+    ax2.set_xlabel("Kedalaman solusi optimal d (langkah)", fontsize=9.5)
+    ax2.set_ylabel("Jumlah state (skala log10)", fontsize=9.5)
+    ax2.set_xticks(steps)
+    for r in solvable:
+        d = int(r["langkah_solusi"])
+        if d in (0, 6, 14, 22, 31):
+            ax2.annotate(r["kasus"], (d, int(r["state_ditemukan"])), textcoords="offset points",
+                         xytext=(0, 7), ha="center", fontsize=8, color="#111111", fontweight="bold")
+    ax2.legend(frameon=True, facecolor="white", edgecolor=grid_c, fontsize=8.2, loc="lower right")
+    fig.tight_layout(pad=1.6)
+    p1 = os.path.join(out_dir, "grafik_state_vs_langkah.png")
+    fig.savefig(p1, dpi=220, facecolor="white")
+    plt.close(fig)
+    saved.append(p1)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=220)
+    fig.patch.set_facecolor("white")
+    style_ax(ax1)
+    ax1.plot(steps, times, marker="o", linewidth=2.1, markersize=5.8, color=navy)
+    ax1.fill_between(steps, times, color=navy, alpha=0.08)
+    ax1.set_title("A. Waktu Eksekusi Median terhadap Kedalaman Solusi", fontsize=10.5, fontweight="bold", pad=10, color="#111111")
+    ax1.set_xlabel("Kedalaman solusi optimal d (langkah)", fontsize=9.5)
+    ax1.set_ylabel("Waktu eksekusi median (ms)", fontsize=9.5)
+    ax1.set_xticks(steps)
+    ax1.set_ylim(-10, max(times) * 1.14)
+    for r in solvable:
+        d = int(r["langkah_solusi"])
+        w = float(r["waktu_ms"])
+        if d in (10, 18, 22, 26, 31):
+            offset = (-8, 8) if d == 26 else (0, 7)
+            ax1.annotate(f"{w:.1f} ms", (d, w), textcoords="offset points",
+                         xytext=offset, ha="center", fontsize=7.8, color="#111111")
+
+    style_ax(ax2)
+    labels = [f"{r['kasus']}\n(d={r['langkah_solusi']})" for r in solvable]
+    bars = ax2.bar(range(len(solvable)), mem_mb, color=rust, width=0.62, edgecolor="#8A351B")
+    ax2.set_title("B. Puncak Alokasi Memori tracemalloc per Kasus Solvable", fontsize=10.5, fontweight="bold", pad=10, color="#111111")
+    ax2.set_xlabel("Kasus uji dan kedalaman solusi", fontsize=9.5)
+    ax2.set_ylabel("Memori puncak (MB)", fontsize=9.5)
+    ax2.set_xticks(range(len(solvable)))
+    ax2.set_xticklabels(labels, fontsize=7.8)
+    for bar, val_mb, kb in zip(bars, mem_mb, mem_kb):
+        txt = f"{val_mb:.1f}" if val_mb >= 1.0 else (f"{kb:.0f} KB" if kb >= 5 else f"{kb:.1f} KB")
+        ax2.annotate(txt, (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                     textcoords="offset points", xytext=(0, 4), ha="center", fontsize=7.3, color="#111111")
+    ax2.set_ylim(0, max(mem_mb) * 1.16)
+    fig.tight_layout(pad=1.6)
+    p2 = os.path.join(out_dir, "grafik_waktu_dan_memori.png")
+    fig.savefig(p2, dpi=220, facecolor="white")
+    plt.close(fig)
+    saved.append(p2)
+
+    k03_res = bfs((1, 2, 3, 0, 4, 6, 7, 5, 8))
+    states = k03_res["path"]
+    titles = ["Initial State\n(K03: 123046758)"] + [
+        f"Langkah {i}: {act}" for i, act in enumerate(k03_res["actions"], start=1)
+    ]
+    fig, axes = plt.subplots(1, len(states), figsize=(10.2, 2.9), dpi=220)
+    fig.patch.set_facecolor("white")
+    for idx, (ax, st, title) in enumerate(zip(axes, states, titles)):
+        ax.set_xlim(0, 3)
+        ax.set_ylim(0, 3)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(title, fontsize=9.5, fontweight="bold", pad=8, color="#111111")
+        prev_zero = states[idx - 1].index(0) if idx > 0 else None
+        for pos, val in enumerate(st):
+            r_idx, c_idx = divmod(pos, 3)
+            y = 2 - r_idx
+            if val == 0:
+                face, edge, label = "#EEF2F6", "#9AA5B1", ""
+            elif prev_zero is not None and pos == prev_zero:
+                face, edge, label = "#FDE8E1", rust, str(val)
+            else:
+                face, edge, label = "#FFFFFF", navy, str(val)
+            ax.add_patch(plt.Rectangle((c_idx + 0.05, y + 0.05), 0.9, 0.9,
+                                       facecolor=face, edgecolor=edge, linewidth=1.8))
+            if label:
+                ax.text(c_idx + 0.5, y + 0.5, label, ha="center", va="center",
+                        fontsize=14, fontweight="bold", color="#111111")
+    fig.tight_layout(pad=1.2)
+    p3 = os.path.join(out_dir, "grafik_demo_k03.png")
+    fig.savefig(p3, dpi=220, facecolor="white")
+    plt.close(fig)
+    saved.append(p3)
+
+    return saved
 
 
 def run_benchmark():
@@ -288,23 +454,25 @@ def run_benchmark():
     table = format_table(rows)
     write_csv(rows)
     write_log(rows, table, started=started, finished=finished)
+    charts = write_charts(rows)
 
     print("\nHASIL PENGUJIAN EMPIRIS BFS")
     print(table)
     print(f"\nCSV : {CSV_PATH}")
     print(f"Log : {LOG_PATH}")
+    for p in charts:
+        print(f"PNG : {p}")
+    return rows
 
-
-# bagian demo satu state (untuk presentasi)
 
 def parse_state(text):
-    cleaned = text.replace(",", " ").split()
+    cleaned = text.replace("_", "0").replace(",", " ").split()
     if len(cleaned) == 1:
         cleaned = list(cleaned[0])
     try:
         state = tuple(int(x) for x in cleaned)
     except ValueError:
-        raise ValueError("State hanya boleh berisi angka 0-8.")
+        raise ValueError("State hanya boleh berisi angka 0-8 (atau _ untuk 0).")
     validate_state(state)
     return state
 
@@ -332,6 +500,8 @@ def demo(start, goal=GOAL_STATE):
     urutan = " ".join(result["actions"]) if result["actions"] else "(tidak ada, initial state sudah sama dengan goal)"
     print(f"\nUrutan langkah  : {urutan}")
     print(f"State diperiksa : {result['states_examined']}")
+    print(f"State ditemukan : {result['states_discovered']}")
+    print(f"Queue puncak    : {result['max_queue_size']}")
     print(f"Waktu           : {elapsed:.3f} ms")
     return result
 

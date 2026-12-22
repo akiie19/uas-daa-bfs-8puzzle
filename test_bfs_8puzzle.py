@@ -1,5 +1,3 @@
-# Unit test untuk mengecek fungsi-fungsi di bfs_8puzzle.py
-
 import contextlib
 import csv
 import io
@@ -11,7 +9,6 @@ import bfs_8puzzle as bp
 
 
 def apply_actions(state, actions):
-    # jalankan urutan gerakan satu per satu buat cek hasilnya beneran sampai goal
     for action in actions:
         moves = dict(bp.get_neighbors(state))
         if action not in moves:
@@ -31,6 +28,7 @@ class TestRepresentasiState(unittest.TestCase):
             (1, 2, 3, 4, 5, 6, 7, 8, 8),
             (1, 2, 3, 4, 5, 6, 7, 8, 9),
             (1, 2, 3, 4, 5, 6, 7, 8, "0"),
+            (1, 2, 3, 4, 5, 6, 7, 8, False),
         ]
         for s in bad:
             with self.subTest(state=s):
@@ -71,6 +69,8 @@ class TestBFS(unittest.TestCase):
         self.assertTrue(r["solved"])
         self.assertEqual(r["steps"], 0)
         self.assertEqual(r["states_examined"], 1)
+        self.assertEqual(r["states_discovered"], 1)
+        self.assertEqual(r["max_queue_size"], 1)
 
     def test_solusi_valid_dan_optimal(self):
         cases = {
@@ -84,12 +84,16 @@ class TestBFS(unittest.TestCase):
                 self.assertEqual(r["steps"], depth)
                 self.assertEqual(r["path"][0], start)
                 self.assertEqual(r["path"][-1], bp.GOAL_STATE)
+                self.assertGreaterEqual(r["states_discovered"], r["states_examined"])
+                self.assertGreaterEqual(r["max_queue_size"], 1)
                 self.assertEqual(apply_actions(start, r["actions"]), bp.GOAL_STATE)
 
     def test_kasus_terjauh_31_langkah(self):
         start = (8, 6, 7, 2, 5, 4, 3, 0, 1)
         r = bp.bfs(start)
         self.assertEqual(r["steps"], 31)
+        self.assertEqual(r["states_discovered"], 181440)
+        self.assertEqual(r["max_queue_size"], 25134)
         self.assertEqual(apply_actions(start, r["actions"]), bp.GOAL_STATE)
 
     def test_tidak_solvable(self):
@@ -97,6 +101,8 @@ class TestBFS(unittest.TestCase):
         self.assertFalse(r["solved"])
         self.assertIsNone(r["steps"])
         self.assertEqual(r["states_examined"], 0)
+        self.assertEqual(r["states_discovered"], 0)
+        self.assertEqual(r["max_queue_size"], 0)
 
 
 class TestPengujianEmpiris(unittest.TestCase):
@@ -111,6 +117,9 @@ class TestPengujianEmpiris(unittest.TestCase):
         row = bp.run_experiment("uji", (1, 2, 3, 4, 5, 6, 7, 0, 8), repeats=3)
         self.assertEqual(row["solusi_ditemukan"], "Ya")
         self.assertEqual(row["langkah_solusi"], 1)
+        self.assertEqual(row["inversi"], 0)
+        self.assertGreaterEqual(row["state_ditemukan"], row["state_diperiksa"])
+        self.assertGreaterEqual(row["queue_puncak"], 1)
         self.assertEqual(len(row["_times_ms"]), 3)
         self.assertGreater(row["memori_kb"], 0)
 
@@ -130,12 +139,23 @@ class TestPengujianEmpiris(unittest.TestCase):
         self.assertIn("[uji]", log)
         self.assertIn("Urutan langkah  : RIGHT", log)
 
+    def test_write_charts(self):
+        rows = [
+            bp.run_experiment("K01", bp.GOAL_STATE, repeats=1),
+            bp.run_experiment("K03", (1, 2, 3, 0, 4, 6, 7, 5, 8), repeats=1),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            paths = bp.write_charts(rows, d)
+            for p in paths:
+                self.assertTrue(os.path.exists(p))
+
 
 class TestDemo(unittest.TestCase):
     def test_parse_state(self):
         expected = (1, 2, 3, 0, 4, 6, 7, 5, 8)
         self.assertEqual(bp.parse_state("123046758"), expected)
         self.assertEqual(bp.parse_state("1,2,3,0,4,6,7,5,8"), expected)
+        self.assertEqual(bp.parse_state("1 2 3 _ 4 6 7 5 8"), expected)
         for text in ("12345678", "123456788", "12345678a", ""):
             with self.subTest(text=text):
                 with self.assertRaises(ValueError):
