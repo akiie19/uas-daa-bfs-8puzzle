@@ -20,9 +20,7 @@ uas-daa-bfs-8puzzle/
     ├── log_eksekusi.txt                   # Catatan lingkungan, konfigurasi, dan rincian per kasus
     ├── grafik_demo_k03.png                # Ilustrasi penyelesaian kasus K03 (3 langkah)
     ├── grafik_state_vs_langkah.png        # Grafik pertumbuhan state & queue puncak (linear & log10)
-    ├── grafik_waktu_dan_memori.png        # Grafik waktu eksekusi median & memori puncak tracemalloc
-    └── laporan_akhir_bfs_8puzzle.pdf      # Laporan akhir PDF siap kumpul (termasuk lampiran kode)
-```
+    └── grafik_waktu_dan_memori.png        # Grafik waktu eksekusi median & memori puncak tracemalloc
 
 Jalankan perintah berikut dari direktori proyek:
 ```bash
