@@ -1,33 +1,40 @@
 # Analysis of Breadth-First Search (BFS) for the 8-Puzzle Problem
 
-Repositori proyek UAS mata kuliah **Desain dan Analisis Algoritma (DAA)**. Kelompok kami membangun program **Breadth-First Search (BFS)** menggunakan Python Standard Library, memodelkan graf ruang *state* **8-Puzzle**, membuktikan syarat *solvability*, serta mengukur waktu eksekusi dan memori pada 11 konfigurasi uji.
+Repositori proyek UAS mata kuliah **Desain dan Analisis Algoritma (`PIF251312`)** untuk implementasi mandiri, pemodelan ruang *state*, analisis kompleksitas serta *solvability*, dan evaluasi empiris algoritma **Breadth-First Search (BFS)** pada permainan **8-Puzzle** menggunakan Python.
 
-## Anggota Kelompok dan Pembagian Bagian
-1. **Abdul Malik Hakim** (Koordinator: Bagian 1 Implementasi Python & Pengujian Unit; Bagian 5 Evaluasi Eksperimen, Grafik, Laporan Akhir & Panduan Presentasi)
-2. **Adelia Ningsih** (Bagian 2: Analisis Masalah & Pemodelan 8-Puzzle; Bagian 4: Analisis Kelayakan & Batasan / *Constraint*)
-3. **Harshanda Milani Amaliyah** (Bagian 3: Perancangan Algoritma BFS & Analisis Kompleksitas; Bagian 4: Analisis Kelayakan & Batasan / *Constraint*)
-4. **Rafly Septian Ramadahan** (-)
-5. **Ridho Alfikri** (-)
+- **Kelompok / Kelas:** Kelompok 1 (Kelas 3E)
+- **Dosen Pengampu:** Yusra, S.T., M.T.
+- **Program Studi:** Teknik Informatika, Fakultas Sains dan Teknologi, UIN Sultan Syarif Kasim Riau (Tahun Ajaran 2025/2026)
+
+## Anggota Kelompok
+1. **Abdul Malik Hakim** (`12550112061`) - Koordinator: Bagian 1 & Bagian 5
+2. **Adelia Ningsih** (`12550122171`) - Bagian 2 & Bagian 4
+3. **Harshanda Milani Amaliyah** (`12550122162`) - Bagian 3 & Bagian 4
+4. **Rafly Septian Ramadhan** (`12550112214`)
+5. **Ridho Alfikri** (`12550112196`)
 
 ## Struktur Direktori dan Cara Menjalankan
 ```text
 uas-daa-bfs-8puzzle/
-├── README.md                              # Laporan lengkap (Bab 1-7) & panduan presentasi (Bab 8)
-├── bfs_8puzzle.py                         # Program utama BFS, pengujian empiris, pembuat grafik, mode demo
+├── README.md                              # Laporan lengkap (Bab 1-7) & ringkasan 14 slide presentasi (Bab 8)
+├── bfs_8puzzle.py                         # Program utama BFS, pengujian empiris, pembuat grafik, dan mode demo
 ├── test_bfs_8puzzle.py                    # Pengujian unit otomatis (17 unit test)
 └── output/
     ├── hasil_pengujian_bfs.csv            # Data hasil pengujian terstruktur (K01-K11)
     ├── log_eksekusi.txt                   # Catatan lingkungan, konfigurasi, dan rincian per kasus
     ├── grafik_demo_k03.png                # Ilustrasi penyelesaian kasus K03 (3 langkah)
     ├── grafik_state_vs_langkah.png        # Grafik pertumbuhan state & queue puncak (linear & log10)
-    └── grafik_waktu_dan_memori.png        # Grafik waktu eksekusi median & memori puncak tracemalloc
+    ├── grafik_waktu_dan_memori.png        # Grafik waktu eksekusi median & memori puncak tracemalloc
+    ├── laporan_akhir_bfs_8puzzle.pdf      # Laporan akhir resmi (31 halaman, termasuk lampiran kode)
+    └── presentasi_bfs_8puzzle.pptx        # Slide presentasi kelompok (14 slide)
+```
 
-Jalankan perintah berikut dari direktori proyek:
+Perintah eksekusi dari direktori proyek:
 ```bash
-python bfs_8puzzle.py                  # Jalankan eksperimen K01-K11 + perbarui CSV, log, dan grafik
+python bfs_8puzzle.py                  # Jalankan eksperimen K01-K11 + perbarui CSV, log, dan grafik di output/
 python bfs_8puzzle.py --demo 123046758 # Demonstrasi langkah penyelesaian kasus K03 (3 langkah)
-python bfs_8puzzle.py --demo 123456870 # Demonstrasi deteksi kasus tidak solvable (K11)
-python -m unittest -v                  # Jalankan 17 unit test
+python bfs_8puzzle.py --demo 123456870 # Demonstrasi deteksi dini kasus tidak solvable (K11)
+python -m unittest -v                  # Jalankan seluruh unit test
 ```
 
 ---
@@ -35,44 +42,42 @@ python -m unittest -v                  # Jalankan 17 unit test
 ## Bab 1. Pendahuluan dan Rumusan Masalah
 
 ### 1.1 Latar Belakang Masalah
-Permainan 8-Puzzle menempatkan delapan ubin bernomor 1 sampai 8 dan satu kotak kosong pada papan 3 x 3. Pergeseran ubin ke petak kosong membuka percabangan yang melebar cepat di setiap langkah dan membentuk siklus bolak-balik jika program tidak mencatat riwayat posisi. Kelompok kami memakai persoalan ini pada proyek UAS Desain dan Analisis Algoritma (DAA) untuk menguji pencarian tanpa heuristik (*uninformed search*) dengan algoritma Breadth-First Search (BFS), mulai dari pemodelan graf ruang *state*, jaminan langkah terpendek, hingga pemakaian memori di perangkat nyata.
+Permainan 8-Puzzle merupakan persoalan pencarian jalur pada papan berukuran 3 x 3 yang memuat delapan ubin bernomor 1 sampai 8 serta satu kotak kosong. Meskipun aturan geraknya sederhana, urutan pergeseran ubin membentuk pohon percabangan yang melebar cepat dan dapat berputar kembali ke susunan sebelumnya apabila tidak dikendalikan. Persoalan ini digunakan pada mata kuliah Desain dan Analisis Algoritma (DAA) untuk menguji penerapan algoritma penelusuran graf tanpa informasi heuristik (*uninformed search*), khususnya Breadth-First Search (BFS), dari sisi pemodelan ruang *state*, jaminan solusi terpendek, hingga batas pemakaian memori pada komputer nyata.
 
-Sesuai hasil konsultasi dengan dosen pengampu, kelompok memfokuskan implementasi dan pengujian pada algoritma BFS menggunakan Python dan pustaka standar (*Python Standard Library*).
+Sesuai keputusan kelompok saat konsultasi proyek UAS, laporan ini memusatkan implementasi dan evaluasi secara mendalam pada satu algoritma, yaitu Breadth-First Search (BFS) dengan bahasa pemrograman Python menggunakan pustaka standar (*Python Standard Library*).
 
 ### 1.2 Rumusan Masalah
-1. Pemodelan papan 8-Puzzle, aturan gerak kotak kosong, *initial state*, *goal state*, dan graf ruang pencarian agar dapat ditelusuri program.
-2. Perancangan BFS memakai antrian FIFO serta struktur tunggal penanda *visited* dan *parent* untuk menghasilkan langkah terpendek tanpa terjebak siklus.
-3. Implementasi BFS mandiri dalam Python dengan pemisahan pengukuran waktu eksekusi dan alokasi memori.
-4. Penentuan batasan (*constraint*) permainan 8-Puzzle, syarat matematis ketercapaian solusi (*solvability*), serta batas memori BFS.
-5. Pengukuran jumlah *state* diperiksa, puncak antrian, waktu eksekusi, dan memori puncak BFS pada 11 kasus uji berkedalaman 0 sampai 31 langkah serta kasus tidak *solvable*.
+1. Bagaimana memodelkan papan 8-Puzzle, aturan perpindahan ubin, *initial state*, *goal state*, dan ruang pencariannya ke dalam struktur graf yang dapat ditelusuri oleh komputer?
+2. Bagaimana merancang algoritma BFS menggunakan struktur data antrian FIFO dan pencatat *visited* sekaligus *parent* agar selalu menemukan urutan langkah terpendek tanpa terjebak siklus?
+3. Bagaimana mengimplementasikan algoritma BFS secara mandiri dalam Python serta memisahkan pengujian waktu eksekusi dan alokasi memori secara akurat?
+4. Apa saja batasan (*constraint*) permainan 8-Puzzle, syarat matematis suatu susunan dapat diselesaikan (*solvability*), serta batas kelayakan memori BFS?
+5. Bagaimana perilaku empiris jumlah *state* diperiksa, ukuran puncak antrian, waktu eksekusi, dan memori puncak BFS ketika diuji pada 11 konfigurasi dengan kedalaman solusi 0 hingga 31 langkah serta kasus tidak *solvable*?
 
 ### 1.3 Pembagian Tugas Anggota Kelompok
-Seluruh anggota mempelajari alur BFS, struktur kode, dan angka hasil pengujian untuk sesi presentasi. Tabel berikut memuat pembagian kerja pada laporan akhir:
+Seluruh anggota mempelajari alur BFS, struktur kode, dan angka hasil pengujian untuk sesi presentasi. Tabel berikut merangkum pembagian kerja pada laporan akhir:
 
 | No. | Nama Anggota | Bagian | Hasil Kerja yang Diserahkan |
-| :---: | :--- | :--- | :--- |
-| 1 | **Abdul Malik Hakim** (Koordinator) | Bagian 1 & Bagian 5 | Kode mandiri `bfs_8puzzle.py`, 17 *unit test* pada `test_bfs_8puzzle.py`, rancangan kasus uji `K01` s.d. `K11`, pengukuran waktu dan memori, pembuat grafik otomatis, pembahasan hasil eksperimen, kompilasi laporan PDF, dan panduan presentasi (Bab 5, Bab 6, Bab 7, Bab 8). |
+| :--- | :--- | :--- | :--- |
+| 1 | **Abdul Malik Hakim** (Koordinator) | Bagian 1 & Bagian 5 | Kode mandiri `bfs_8puzzle.py`, 17 *unit test* pada `test_bfs_8puzzle.py`, rancangan kasus uji `K01` s.d. `K11`, pengukuran waktu dan memori, pembuat grafik otomatis, pembahasan hasil eksperimen, kompilasi laporan PDF, dan materi presentasi (Bab 5, Bab 6, Bab 7, Bab 8). |
 | 2 | **Adelia Ningsih** | Bagian 2 & Bagian 4 | Deskripsi masalah 8-Puzzle, aturan perpindahan kotak kosong, contoh acuan `K03` dan *goal state*, pemodelan `tuple` 9 elemen beserta ukuran graf ruang pencarian (Bab 2), serta analisis batasan dan *solvability* bersama Harshanda (Bab 4). |
 | 3 | **Harshanda Milani Amaliyah** | Bagian 3 & Bagian 4 | Alur kerja BFS per lapis kedalaman, *pseudocode*, analisis `collections.deque` FIFO dan kamus `parents`, jejak iterasi antrian, kompleksitas waktu-ruang, *completeness*, *optimality* (Bab 3), serta analisis kebutuhan memori dan kelayakan BFS bersama Adelia (Bab 4). |
-| 4 | **Rafly Septian Ramadahan** | - | - |
+| 4 | **Rafly Septian Ramadhan** | - | - |
 | 5 | **Ridho Alfikri** | - | - |
 
----
-
 ## Bab 2. Analisis Masalah dan Pemodelan 8-Puzzle
-**Penanggung Jawab: Adelia Ningsih** (Bagian 2: *Problem Analysis and Modeling*)
+**Penanggung Jawab: Adelia Ningsih** (*Problem Analysis and Modeling*)
 
 ### 2.1 Konsep Permainan 8-Puzzle
-8-Puzzle merupakan teka-teki geser pada papan 3 x 3 yang berisi delapan ubin bernomor 1 sampai 8 dan satu kotak kosong. Pemain menggeser ubin yang bertetangga horizontal atau vertikal ke petak kosong hingga susunan papan sama dengan susunan sasaran (*goal state*).
+8-Puzzle adalah permainan teka-teki geser pada papan berukuran 3 x 3 yang berisi delapan ubin bernomor 1 sampai 8 dan satu kotak kosong. Pemain menggeser ubin yang bersebelahan secara horizontal atau vertikal ke posisi kotak kosong hingga susunan angka pada papan mencapai susunan tujuan (*goal state*).
 
 ### 2.2 Identifikasi Permasalahan
-Program harus mencari urutan pergeseran sah dengan langkah paling sedikit dari susunan awal ke susunan tujuan. Tiga sifat ruang 8-Puzzle menentukan rancangan pencariannya:
-1. Satu konfigurasi papan bercabang ke 2 sampai 4 konfigurasi tetangga, sehingga jumlah jalur tumbuh eksponensial terhadap kedalaman langkah.
-2. Setiap langkah dapat dibatalkan oleh langkah lawan arah (contohnya `RIGHT` disusul `LEFT`), sehingga program wajib menyimpan *state* yang pernah dikunjungi agar antrian tidak berputar.
-3. Separuh dari seluruh permutasi papan berada di luar komponen *goal state*, sehingga program perlu memeriksa syarat *solvability* sebelum menjalankan pencarian.
+Persoalan komputasi utama pada 8-Puzzle adalah menemukan urutan gerakan sah dengan jumlah langkah paling sedikit dari susunan awal menuju susunan tujuan. Tantangan pencariannya meliputi tiga hal:
+1. Setiap *state* bercabang ke 2 sampai 4 *state* tetangga, sehingga jumlah kemungkinan jalur yang harus diperiksa bertambah secara eksponensial terhadap kedalaman langkah.
+2. Gerakan sah bersifat bolak-balik (misalnya menggeser kotak kosong ke kanan lalu segera ke kiri akan mengembalikan papan ke susunan semula), sehingga *state* yang pernah ditemukan wajib dicatat agar penelusuran tidak berputar tanpa henti.
+3. Tidak semua susunan awal dapat mencapai susunan tujuan melalui pergeseran ubin yang sah, sehingga program perlu mengenali susunan yang mustahil diselesaikan sebelum menelusuri ruang pencarian.
 
 ### 2.3 Penetapan Initial State dan Goal State
-*Initial state* adalah susunan papan masukan, sedangkan *goal state* adalah susunan tujuan `1 2 3 / 4 5 6 / 7 8 0` dengan angka `0` sebagai kotak kosong. Seluruh bab pada laporan ini memakai kasus `K03` sebagai contoh acuan:
+*Initial state* merupakan konfigurasi awal papan yang diberikan sebagai masukan, sedangkan *goal state* adalah konfigurasi sasaran yang disepakati kelompok. Angka `0` digunakan untuk mewakili kotak kosong. Sebagai contoh acuan yang dipakai secara konsisten di seluruh bab laporan ini, digunakan kasus uji `K03`:
 
 ```text
 Initial state (Kasus K03):        Goal state:
@@ -82,46 +87,46 @@ Initial state (Kasus K03):        Goal state:
 ```
 
 ### 2.4 Aturan Perpindahan Ubin
-Pemain hanya boleh menggeser ubin yang bersebelahan lurus (atas, bawah, kiri, atau kanan) dengan kotak kosong. Gerakan diagonal dan lompatan antarpetak dilarang. Program memodelkan setiap langkah sebagai arah gerak kotak kosong (`0`) dalam urutan tetap: `UP` (baris - 1), `DOWN` (baris + 1), `LEFT` (kolom - 1), dan `RIGHT` (kolom + 1).
+Hanya ubin yang bersebelahan secara horizontal atau vertikal dengan kotak kosong yang boleh digeser; gerakan diagonal maupun melompati ubin lain tidak diperbolehkan. Di dalam program, setiap langkah dimodelkan secara ekuivalen sebagai arah perpindahan kotak kosong (`0`) dengan urutan pembacaan tetap: `UP` (baris - 1), `DOWN` (baris + 1), `LEFT` (kolom - 1), dan `RIGHT` (kolom + 1).
 
-Letak kotak kosong menentukan jumlah cabang gerakan dari suatu *state*:
-- **2 gerakan** di empat petak sudut: `(0,0)`, `(0,2)`, `(2,0)`, `(2,2)`.
-- **3 gerakan** di empat petak tepi tengah: `(0,1)`, `(1,0)`, `(1,2)`, `(2,1)`.
-- **4 gerakan** di satu petak pusat: `(1,1)`.
+Jumlah gerakan sah dari suatu *state* bergantung pada letak kotak kosong di papan 3 x 3:
+- **2 gerakan** apabila kotak kosong berada di salah satu dari 4 petak sudut: `(0,0)`, `(0,2)`, `(2,0)`, atau `(2,2)`.
+- **3 gerakan** apabila kotak kosong berada di salah satu dari 4 petak tepi tengah: `(0,1)`, `(1,0)`, `(1,2)`, atau `(2,1)`.
+- **4 gerakan** apabila kotak kosong berada tepat di petak pusat `(1,1)`.
 
-Pada `K03`, kotak kosong berangkat dari tepi kiri `(1,0)`. Tiga langkah terpendek menuju *goal state* adalah `RIGHT` (tukar `0` dengan `4`), `DOWN` (tukar `0` dengan `5`), dan `RIGHT` (tukar `0` dengan `8`).
+Pada contoh kasus `K03` di atas, kotak kosong mula-mula berada di posisi `(1,0)` (tepi kiri). Solusi terpendek menuju *goal state* tercapai dalam 3 langkah berurutan: `RIGHT` (menukar `0` dengan ubin `4`), `DOWN` (menukar `0` dengan ubin `5`), lalu `RIGHT` (menukar `0` dengan ubin `8`).
 
 ![Jejak penyelesaian kasus K03 dalam 3 langkah](output/grafik_demo_k03.png)
-*Gambar 1. Perpindahan kotak kosong pada kasus K03 (`123046758`) menuju goal state (`123456780`) dalam 3 langkah.*
+*Gambar 1. Ilustrasi perpindahan kotak kosong pada kasus K03 (`123046758`) hingga mencapai goal state (`123456780`) dalam 3 langkah.*
 
 ### 2.5 Representasi State dan Pemodelan Ruang Pencarian
-Program menyimpan satu konfigurasi papan sebagai `tuple` satu dimensi berisi 9 bilangan bulat unik `0` sampai `8` yang dibaca per baris dari kiri atas ke kanan bawah:
+Setiap *state* merepresentasikan satu susunan lengkap kedelapan ubin dan kotak kosong pada satu waktu. Di dalam program, satu *state* disimpan sebagai `tuple` satu dimensi berisi 9 bilangan bulat unik dari `0` sampai `8` yang dibaca baris demi baris dari kiri ke kanan:
+
 - `initial` (`K03`) : `(1, 2, 3, 0, 4, 6, 7, 5, 8)`
 - `goal` : `(1, 2, 3, 4, 5, 6, 7, 8, 0)`
 
-Indeks satu dimensi $i \in \{0, 1, \dots, 8\}$ terhubung dengan koordinat dua dimensi $(\text{baris}, \text{kolom}) \in \{0, 1, 2\}^2$ melalui rumus:
+Pemetaan antara indeks satu dimensi $i \in \\{0, 1, \dots, 8\\}$ dan koordinat papan dua dimensi $(\text{baris}, \text{kolom})$ dengan $\text{baris}, \text{kolom} \in \\{0, 1, 2\\}$ mengikuti hubungan:
 - $\text{baris} = \lfloor i / 3 \rfloor$ dan $\text{kolom} = i \bmod 3$
 - $i = 3 \times \text{baris} + \text{kolom}$
 
-Ruang pencarian 8-Puzzle membentuk graf tak berarah $G = (V, E)$ dengan biaya langkah seragam $c = 1$:
-- $V$: himpunan *state* yang terhubung dengan *goal state*. Dari $9! = 362.880$ permutasi angka `0..8`, setengahnya yaitu $9!/2 = 181.440$ *state* berada pada komponen *goal*.
-- $E$: himpunan sisi transisi sah antar-*state*. Posisi kotak kosong terbagi rata ke 9 petak ($181.440 / 9 = 20.160$ *state* per petak). Jumlah seluruh derajat simpul adalah $20.160 \times (4 \times 2 + 4 \times 3 + 1 \times 4) = 483.840$, sehingga satu komponen terhubung memuat $|E| = 483.840 / 2 = 241.920$ sisi.
-
----
+Secara formal, ruang pencarian 8-Puzzle dimodelkan sebagai persoalan ruang *state* $(S, s_0, s_g, A, T, c)$ atau graf tak berarah $G = (V, E)$:
+- $V = S$: himpunan *state* papan yang dapat dicapai dari *initial state*. Dari seluruh $9! = 362.880$ permutasi sembilan angka `0` sampai `8`, tepat setengahnya ($9!/2 = 181.440$ *state*) berada pada komponen yang terhubung dengan *goal state*.
+- $E$: himpunan transisi gerakan sah antar-*state*. Karena pada seluruh $181.440$ *state* yang dapat dicapai posisi kotak kosong tersebar merata di 9 petak (masing-masing $181.440 / 9 = 20.160$ *state* per petak), jumlah total derajat simpul adalah $20.160 \times (4 \times 2 + 4 \times 3 + 1 \times 4) = 20.160 \times 24 = 483.840$, sehingga jumlah sisi tak berarah dalam satu komponen terhubung adalah $|E| = 483.840 / 2 = 241.920$ sisi.
+- $c$: biaya tiap langkah pergeseran ubin yang bernilai seragam $1$.
 
 ## Bab 3. Perancangan Algoritma BFS dan Analisis Kompleksitas
-**Penanggung Jawab: Harshanda Milani Amaliyah** (Bagian 3: *Algorithm Design and Complexity Analysis*)
+**Penanggung Jawab: Harshanda Milani Amaliyah** (*Algorithm Design and Complexity Analysis*)
 
 ### 3.1 Konsep dan Cara Kerja Algoritma BFS
-Breadth-First Search (BFS) menelusuri graf lapis demi lapis berdasarkan jarak langkah $d$ dari *initial state*. Program memeriksa habis seluruh *state* pada jarak $d$ sebelum memeriksa *state* pada jarak $d + 1$, serta membangkitkan tetangga secara dinamis saat penelusuran berjalan.
+Breadth-First Search (BFS) adalah algoritma penelusuran graf yang memeriksa simpul lapis demi lapis (*level by level*) berdasarkan jarak langkah dari simpul awal. Seluruh *state* yang berjarak $d$ langkah dari *initial state* pasti diperiksa lebih dahulu sebelum ada *state* berjarak $d + 1$ yang diperiksa. Pada 8-Puzzle, graf ruang pencarian tidak dibangun seluruhnya di awal, melainkan dibangkitkan secara dinamis (*implicit graph*) setiap kali suatu *state* dikeluarkan dari antrian.
 
-Enam langkah utama fungsi `bfs` pada program:
-1. Hitung paritas inversi *initial state* dan *goal state*. Bila keduanya berbeda, kembalikan status tidak *solvable* tanpa membuat antrian.
-2. Masukkan *initial state* ke `queue` dan simpan `parents[start] = None` sebagai penanda awal *visited*.
-3. Keluarkan (*dequeue*) satu *state* terdepan dari `queue`, lalu tambah penghitung `states_examined`.
-4. Cek kesamaan *state* tersebut dengan `goal`. Bila sama, runut balik kamus `parents` untuk menyusun urutan langkah solusi dan hentikan pencarian.
-5. Bila belum sama, bangkitkan tetangga sah berurutan `UP`, `DOWN`, `LEFT`, `RIGHT`. Untuk tiap tetangga yang belum ada di `parents`, catat `(state, action)` ke `parents` dan masukkan tetangga itu ke ujung belakang `queue`.
-6. Ulangi langkah 3 sampai 5 hingga menemukan `goal` atau `queue` kosong.
+Urutan kerja BFS pada program adalah sebagai berikut:
+1. Periksa kesamaan paritas inversi antara *initial state* dan *goal state*. Apabila paritasnya berbeda, susunan tidak *solvable* dan pencarian langsung dihentikan tanpa membuat antrian.
+2. Masukkan *initial state* ke antrian `queue` dan catat pada kamus `parents` dengan nilai `None` sebagai penanda bahwa *state* awal telah ditemukan (*visited*) dan tidak memiliki induk.
+3. Keluarkan (*dequeue*) satu *state* paling depan dari `queue` dan tambahkan penghitung *state* diperiksa.
+4. Bandingkan *state* tersebut dengan *goal state*. Jika sama, telusuri balik kamus `parents` dari *goal* menuju *initial state* untuk menyusun urutan langkah solusi, lalu hentikan pencarian.
+5. Jika belum sama dengan *goal*, bangkitkan seluruh tetangga sah dalam urutan `UP`, `DOWN`, `LEFT`, `RIGHT`. Setiap tetangga yang belum tercatat di `parents` disimpan induk beserta aksinya ke `parents`, kemudian dimasukkan ke bagian belakang `queue`.
+6. Ulangi langkah 3 sampai 5 hingga *goal state* ditemukan atau `queue` habis.
 
 ### 3.2 Pseudocode BFS
 ```text
@@ -134,7 +139,7 @@ ALGORITMA BFS-8Puzzle(start, goal)
  3  Q <- antrian FIFO kosong
  4  ENQUEUE(Q, start)
  5  parent <- kamus kosong
- 6  parent[start] <- NIL                  // penanda visited sekaligus induk
+ 6  parent[start] <- NIL                  // sekaligus penanda visited
  7  while Q tidak kosong do
  8      s <- DEQUEUE(Q)
  9      if s = goal then
@@ -165,13 +170,13 @@ FUNGSI Tetangga(s)
 ```
 
 ### 3.3 Penggunaan Queue dan Struktur Visited dalam BFS
-Antrian (*Queue*) menjalankan aturan **FIFO (*First In, First Out*)**: simpul yang masuk lebih dulu akan keluar lebih dulu. Aturan ini menjaga urutan lapis kedalaman karena semua tetangga baru berjarak $d + 1$ mengantri di belakang sisa simpul berjarak $d$. Penggantian antrian FIFO menjadi tumpukan LIFO (*stack*) mengubah pencarian menjadi Depth-First Search (DFS) yang kehilangan jaminan langkah minimum.
+Antrian (*Queue*) bekerja dengan prinsip **FIFO (*First In, First Out*)**: *state* yang lebih dahulu masuk akan lebih dahulu dikeluarkan untuk diperiksa. Sifat FIFO inilah yang menjaga keterurutan kedalaman pada BFS, sebab seluruh tetangga berlapis $d + 1$ selalu diletakkan di belakang sisa *state* berlapis $d$ yang sudah mengantri. Apabila antrian FIFO diganti dengan tumpukan LIFO (*stack*), penelusuran berubah menjadi Depth-First Search (DFS) yang menukik ke satu cabang dalam dan tidak lagi menjamin ditemukannya langkah terpendek.
 
-Kami memilih `collections.deque` karena `append` dan `popleft` masing-masing berbiaya waktu konstan $O(1)$, sementara `list.pop(0)` pada `list` Python berbiaya $O(n)$ akibat penggeseran seluruh elemen sisa. Pendampingnya, kamus `parents` (`dict`), menyediakan pemeriksaan keanggotaan rata-rata $O(1)$ di atas kunci `tuple`. Program mendaftarkan tetangga baru ke `parents` tepat pada saat *enqueue* sehingga satu konfigurasi papan masuk ke antrian paling banyak satu kali.
+Program memakai `collections.deque` dari pustaka standar Python karena operasi `append` (*enqueue* di belakang) dan `popleft` (*dequeue* di depan) masing-masing berjalan dalam waktu konstan $O(1)$. Sebaliknya, pemanggilan `list.pop(0)` pada struktur `list` biasa memerlukan waktu $O(n)$ karena seluruh elemen sisa harus digeser satu indeks ke kiri. Antrian tersebut didampingi oleh struktur `dict` bernama `parents` yang memiliki waktu pencarian rata-rata $O(1)$ berkat mekanisme *hash table* atas kunci bertipe `tuple`. Pencatatan *state* ke `parents` dilakukan segera saat *state* pertama kali ditemukan (*on enqueue*), bukan saat dikeluarkan (*on dequeue*), sehingga satu *state* yang sama tidak pernah masuk dua kali ke dalam antrian.
 
 **Tabel 1. Jejak isi queue pada lima iterasi pertama kasus K03 (`123046758`)**
 
-| Iterasi | State Diambil (Dequeue) | State Baru ke Parents & Queue | Isi Queue Setelah Iterasi (Depan ke Belakang) |
+| Iterasi | State Diambil (Dequeue) | State Baru ke Parents & Queue (Gerakan) | Isi Queue Setelah Iterasi (Depan ke Belakang) |
 | :---: | :--- | :--- | :--- |
 | 1 | `123046758` | `023146758` (U), `123746058` (D), `123406758` (R) | `023146758`, `123746058`, `123406758` |
 | 2 | `023146758` | `203146758` (R) | `123746058`, `123406758`, `203146758` |
@@ -179,73 +184,73 @@ Kami memilih `collections.deque` karena `append` dan `popleft` masing-masing ber
 | 4 | `123406758` | `103426758` (U), `123456708` (D), `123460758` (R) | `203146758`, `123746508`, `103426758`, `123456708`, `123460758` |
 | 5 | `203146758` | `243106758` (D), `230146758` (R) | `123746508`, `103426758`, `123456708`, `123460758`, `243106758`, `230146758` |
 
-*Keterangan:* `U = UP`, `D = DOWN`, `L = LEFT`, `R = RIGHT`. Pada iterasi ke-8, program mengeluarkan `123456708` dan memasukkan *goal state* `123456780` (`RIGHT`) ke belakang antrian. Program mengeluarkan *goal state* pada iterasi ke-17, cocok dengan catatan `state_diperiksa = 17` dan `state_ditemukan = 30` pada `log_eksekusi.txt`.
+*Keterangan:* `U = UP`, `D = DOWN`, `L = LEFT`, `R = RIGHT`. Pada iterasi ke-8, *state* `123456708` diambil dari antrian dan membangkitkan *goal state* `123456780` (langkah `RIGHT`) ke ujung belakang antrian. *Goal state* tersebut diambil dari antrian pada iterasi ke-17, tepat sama dengan nilai `state_diperiksa = 17` dan `state_ditemukan = 30` pada hasil eksekusi program untuk `K03`.
 
 ### 3.4 Analisis Kompleksitas Waktu dan Ruang
-Empat parameter menentukan biaya waktu dan ruang BFS:
-- $b$ (*branching factor*): jumlah tetangga per *state*, bernilai 2 sampai 4 dengan rata-rata derajat $24 / 9 \approx 2,67$ (atau sekitar $1,67$ cabang baru setelah dikurangi arah kembali ke induk).
-- $d$ (*solution depth*): jumlah langkah solusi terpendek ($0 \le d \le 31$ pada 8-Puzzle).
-- $|V|$: jumlah *state* unik yang dicapai, maksimal $9!/2 = 181.440$.
-- $|E|$: jumlah sisi transisi pada ruang yang dicapai, maksimal $241.920$.
+Misalkan parameter analisis didefinisikan sebagai berikut:
+- $b$ (*branching factor*): faktor percabangan, yaitu banyaknya *state* tetangga yang dihasilkan dari satu *state*. Pada papan 3 x 3, nilai $b$ berkisar antara 2 hingga 4 dengan rata-rata derajat simpul $(4 \times 2 + 4 \times 3 + 1 \times 4) / 9 = 24 / 9 \approx 2,67$ (atau faktor percabangan baru efektif sekitar $1,67$ setelah dikurangi satu arah yang kembali ke *parent*).
+- $d$ (*solution depth*): kedalaman atau jumlah langkah solusi terpendek dari *initial state* ke *goal state* (pada 8-Puzzle, $0 \le d \le 31$).
+- $|V|$: jumlah *state* unik yang dicapai dalam graf pencarian, dengan batas atas $|V| \le 9!/2 = 181.440$.
+- $|E|$: jumlah transisi antar-*state* dalam ruang yang dicapai, dengan batas atas $|E| \le 241.920$.
 
-Perhitungan kompleksitasnya meliputi:
-- **Kompleksitas Waktu:** Pada model pohon hingga kedalaman $d$, jumlah simpul yang diperiksa memiliki batas atas $1 + b + b^2 + \dots + b^d = O(b^d)$. Pada graf berhingga 8-Puzzle, kamus `parents` membatasi setiap simpul masuk antrian satu kali dan setiap sisi diperiksa maksimal dari kedua ujungnya, menghasilkan waktu $O(|V| + |E|)$. Penyalinan dan *hashing* satu `tuple` berukuran tetap 9 elemen membutuhkan waktu konstan $O(1)$.
-- **Kompleksitas Ruang:** Kamus `parents` menahan seluruh *state* unik yang ditemukan dan `queue` menahan lapis *frontier* aktif, sehingga pemakaian memori tumbuh sebesar $O(b^d)$ pada kedalaman rendah dan berhenti di batas atas $O(|V|)$.
+Berdasarkan parameter tersebut:
+- **Kompleksitas Waktu:** Pada model pohon pencarian hingga kedalaman $d$ dengan pemeriksaan *goal* saat *dequeue*, jumlah simpul yang dibangkitkan dibatasi oleh $1 + b + b^2 + \dots + b^d = O(b^d)$ (atau $O(b^{d+1})$ untuk total tetangga yang sempat dimasukkan ke antrian pada lapis $d+1$ sebelum *goal* dikeluarkan). Karena program membuang setiap *state* berulang menggunakan kamus `parents`, setiap simpul masuk dan keluar antrian paling banyak satu kali serta setiap sisi diperiksa paling banyak dari kedua ujungnya. Oleh sebab itu, dalam model graf berhingga kompleksitas waktunya adalah $O(|V| + |E|)$. Untuk ukuran papan tetap $m = 9$ elemen, penyalinan dan perhitungan *hash* satu `tuple` membutuhkan waktu konstan $O(1)$.
+- **Kompleksitas Ruang:** Kamus `parents` menyimpan seluruh *state* unik yang telah ditemukan dan `queue` menyimpan seluruh *state* pada batas terdalam (*frontier*), sehingga kebutuhan memorinya adalah $O(b^d)$ pada tahap awal penelusuran dan dibatasi dari atas oleh $O(|V|)$ pada ruang *state* penuh.
 
-Untuk papan umum berukuran $m = k \times k$ petak, ruang *state* memuat $m!/2$ konfigurasi dan penyalinan per *state* memakan waktu $O(m)$, sehingga batas waktu maupun memori kasus terburuk tumbuh faktorial sebesar $O(m \cdot m!/2)$.
+Apabila ukuran papan diperumum menjadi $m = k \times k$ petak, jumlah *state* yang dapat dicapai adalah $m!/2$ dan operasi penyalinan maupun *hashing* per *state* memerlukan $O(m)$, sehingga batas atas waktu dan ruang pada kasus terburuk tumbuh secara faktorial sebesar $O(m \cdot m!/2)$.
 
-**Tabel 2. Kompleksitas waktu dan ruang tiap bagian program (papan umum $m$ petak dan 8-Puzzle $m = 9$)**
+**Tabel 2. Kompleksitas waktu dan ruang tiap bagian program (ukuran papan umum $m$ petak dan khusus 8-Puzzle $m = 9$)**
 
 | Bagian Program | Fungsi pada Kode | Waktu (Umum $m$) | Ruang (Umum $m$) | Pada 8-Puzzle ($m = 9$) |
 | :--- | :--- | :--- | :--- | :--- |
 | Validasi input | `validate_state` | $O(m \log m)$ | $O(m)$ | $O(1)$ konstan (9 elemen) |
-| Cek *solvability* | `count_inversions`, `is_solvable` | $O(m^2)$ | $O(m)$ | $O(1)$ konstan (28 pasangan) |
-| Pembangkitan tetangga | `find_blank`, `get_neighbors` | $O(m)$ | $O(m)$ | $O(1)$ konstan (maks. 4 tetangga) |
-| Penelusuran BFS | `bfs` | $O(m(\lvert V \rvert + \lvert E \rvert))$ | $O(m \lvert V \rvert)$ | Waktu $O(\lvert V \rvert + \lvert E \rvert)$, Ruang $O(\lvert V \rvert)$ |
-| Rekonstruksi jalur | `reconstruct_path` | $O(d)$ | $O(d)$ | Maksimal $d = 31$ langkah |
+| Cek *solvability* | `count_inversions`, `is_solvable` | $O(m^2)$ | $O(m)$ | $O(1)$ konstan (maks. 28 pasangan) |
+| Pembangkitan tetangga 1 *state* | `find_blank`, `get_neighbors` | $O(m)$ | $O(m)$ | $O(1)$ konstan (maks. 4 tetangga) |
+| Penelusuran utama BFS | `bfs` | $O(m(\lvert V \rvert + \lvert E \rvert))$ | $O(m \lvert V \rvert)$ | $O(\lvert V \rvert + \lvert E \rvert)$ waktu, $O(\lvert V \rvert)$ ruang |
+| Rekonstruksi jalur solusi | `reconstruct_path` | $O(d)$ | $O(d)$ | Maksimal $d = 31$ langkah |
 
 ### 3.5 Sifat Completeness dan Optimality
-- **Completeness:** BFS menemukan solusi untuk setiap susunan *solvable* dan berhenti pasti untuk susunan tidak *solvable*. Keduanya terjamin pada 8-Puzzle karena derajat percabangan berhingga ($b \le 4$), jumlah *state* berhingga ($181.440$), dan kamus `parents` memutus semua siklus.
-- **Optimality:** BFS menghasilkan langkah paling sedikit selama setiap pergeseran bernilai biaya positif yang sama. Pada 8-Puzzle tiap langkah bernilai 1. Antrian FIFO memproses simpul berurutan menurut jarak $0, 1, 2, \dots, d$, sehingga kemunculan pertama `goal` dari depan antrian pasti berada pada jarak minimum $d$. Bila tiap pergeseran memiliki bobot biaya berbeda, pencarian harus beralih ke *Uniform-Cost Search* atau A*.
-
----
+- **Completeness (Kelengkapan):** Algoritma dikatakan *complete* apabila dijamin selalu menemukan solusi setiap kali solusi memang ada, serta berhenti dengan kepastian apabila solusi tidak ada. BFS memenuhi sifat *complete* pada 8-Puzzle karena faktor percabangan tiap *state* berhingga ($b \le 4$) dan jumlah total *state* berhingga ($181.440$). Pencatatan `parents` mencegah penelusuran terjebak dalam siklus, sehingga seluruh *state* pada jarak $0, 1, 2, \dots, d$ pasti selesai diperiksa dalam langkah berhingga.
+- **Optimality (Keoptimalan):** BFS bersifat *optimal* dengan asumsi biaya setiap langkah bernilai positif dan seragam. Pada 8-Puzzle, setiap pergeseran satu ubin dihitung tepat 1 langkah. Karena antrian FIFO mengeksekusi *state* secara ketat menurut urutan jarak langkah tak-menurun ($0, 1, 2, \dots$), saat *goal state* pertama kali dikeluarkan dari antrian pada kedalaman $d$, tidak mungkin ada jalur lain yang mencapai *goal* dengan langkah kurang dari $d$. Apabila setiap ubin diberi bobot biaya berbeda, jaminan keoptimalan BFS tidak lagi berlaku dan harus digantikan oleh algoritma *Uniform-Cost Search* (Dijkstra) atau A*.
 
 ## Bab 4. Analisis Kelayakan dan Batasan (*Feasibility and Constraint Analysis*)
-**Penanggung Jawab: Harshanda Milani Amaliyah & Adelia Ningsih** (Bagian 4: *Feasibility and Constraint Analysis*)
+**Penanggung Jawab: Adelia Ningsih & Harshanda Milani Amaliyah** (*Feasibility and Constraint Analysis*)
 
 ### 4.1 Batasan Permainan 8-Puzzle
-Tujuh batasan mengikat ruang pencarian dan validasi masukan program:
-1. Papan berukuran tetap 3 x 3 (9 petak) berisi delapan ubin `1..8` dan satu kotak kosong `0`.
-2. Setiap angka `0` sampai `8` muncul tepat satu kali tanpa duplikasi.
-3. Pergeseran hanya berlaku antara kotak kosong dan ubin yang bersebelahan horizontal atau vertikal.
-4. Satu langkah hanya menggeser satu ubin dengan biaya seragam 1.
-5. Koordinat tujuan wajib berada di rentang baris `0..2` dan kolom `0..2`, membatasi cabang menjadi 2 di sudut, 3 di tepi, dan 4 di pusat.
-6. *Goal state* proyek ditetapkan pada `(1, 2, 3, 4, 5, 6, 7, 8, 0)` (`123456780`).
-7. Ruang permutasi 9 angka terbelah menjadi dua kelas paritas inversi yang tidak saling terhubung.
+Implementasi dan ruang pencarian 8-Puzzle tunduk pada tujuh batasan domain berikut:
+1. Dimensi papan tetap 3 x 3 (9 petak) yang ditempati delapan ubin bernomor `1` sampai `8` dan tepat satu kotak kosong (`0`).
+2. Setiap angka `0` sampai `8` wajib muncul tepat satu kali tanpa duplikasi maupun nilai di luar rentang.
+3. Perpindahan hanya sah bagi ubin yang bertetangga langsung secara horizontal atau vertikal dengan kotak kosong; perpindahan diagonal atau lompatan tidak diizinkan.
+4. Setiap satu gerakan hanya memindahkan satu ubin dan bernilai biaya seragam sebesar 1 langkah.
+5. Pergeseran tidak boleh keluar dari batas indeks baris `0..2` dan kolom `0..2`, yang membatasi derajat percabangan menjadi 2 di sudut, 3 di tepi, dan 4 di tengah.
+6. *Goal state* yang ditetapkan pada proyek ini adalah `123456780`, yaitu `(1, 2, 3, 4, 5, 6, 7, 8, 0)`.
+7. Ruang permutasi 9 elemen terbagi menjadi dua kelas paritas yang saling terpisah, sehingga separuh dari seluruh kemungkinan susunan awal tidak dapat mencapai *goal state*.
 
 ### 4.2 Analisis Kondisi Puzzle yang Dapat Diselesaikan (*Solvability*)
-**Inversi** adalah pasangan dua ubin bernomor $(a, b)$ dengan $a > b$ yang mana $a$ terletak sebelum $b$ pada urutan baca baris demi baris (angka `0` dilewati). Pada papan berlebar ganjil 3 x 3, suatu *initial state* dapat mencapai *goal state* jika dan hanya jika jumlah inversi keduanya memiliki paritas (genap/ganjil) yang sama.
+**Inversi** adalah pasangan dua ubin bernomor $(a, b)$ dengan $a > b$ tetapi posisi $a$ muncul lebih dahulu daripada $b$ ketika papan dibaca baris demi baris dari kiri atas ke kanan bawah (kotak kosong `0` diabaikan). Pada papan berukuran lebar ganjil 3 x 3, suatu *initial state* dapat diselesaikan menuju *goal state* jika dan hanya jika paritas (genap atau ganjil) jumlah inversinya sama dengan paritas jumlah inversi *goal state*.
 
-*Goal state* `123456780` memiliki `0` inversi (genap), sehingga *initial state* yang dapat diselesaikan wajib berinversi **genap**. Bukti ketetapan paritasnya mengikuti efek dua jenis gerakan terhadap urutan baca satu dimensi:
-1. **Gerakan horizontal (`LEFT` atau `RIGHT`):** Kotak kosong bertukar tempat dengan ubin di baris yang sama. Urutan kedelapan ubin bernomor tetap, sehingga perubahan inversi $\Delta I = 0$.
-2. **Gerakan vertikal (`UP` atau `DOWN`):** Kotak kosong berpindah baris dan membuat satu ubin bernomor $x$ melompati tepat dua ubin bernomor lain ($y, z$):
-   - Bila $x$ lebih kecil dari keduanya atau lebih besar dari keduanya, dua inversi bertambah atau berkurang sekaligus ($\Delta I = \pm 2$).
-   - Bila nilai $x$ berada di antara $y$ dan $z$, satu inversi bertambah dan satu inversi berkurang ($\Delta I = 0$).
+Karena *goal state* `123456780` terurut menaik sempurna (`1, 2, 3, 4, 5, 6, 7, 8`), jumlah inversinya adalah `0` (genap). Dengan demikian, suatu *initial state* pada proyek ini dapat diselesaikan jika dan hanya jika memiliki **jumlah inversi genap**. Pembuktian ketetapan paritasnya bertumpu pada dua jenis gerakan kotak kosong:
+1. **Gerakan horizontal (`LEFT` atau `RIGHT`):** Kotak kosong hanya bertukar tempat dengan ubin di sebelah kiri atau kanannya pada baris yang sama. Urutan relatif kedelapan ubin bernomor ketika dibaca baris demi baris sama sekali tidak berubah, sehingga perubahan jumlah inversi adalah $\Delta I = 0$.
+2. **Gerakan vertikal (`UP` atau `DOWN`):** Kotak kosong berpindah satu baris ke atas atau ke bawah, yang berarti satu ubin bernomor $x$ melompati tepat dua ubin bernomor lain ($y$ dan $z$) dalam urutan baca satu dimensi:
+   - Jika $x$ lebih kecil dari keduanya atau lebih besar dari keduanya, dua pasangan inversi bertambah sekaligus atau berkurang sekaligus ($\Delta I = +2$ atau $\Delta I = -2$).
+   - Jika nilai $x$ berada di antara $y$ dan $z$, satu inversi bertambah dan satu inversi hilang ($\Delta I = 0$).
 
-Perubahan sebesar $-2, 0,$ atau $+2$ mempertahankan sisa bagi 2 pada setiap langkah. Pengujian `K10` turut mengonfirmasi keterhubungan penuh komponen genap karena BFS dari satu *state* berinversi 24 menjangkau seluruh `181.440` *state* ($9!/2$). Pada papan berlebar genap seperti 15-Puzzle ($4 \times 4$), gerak vertikal melompati tiga ubin ($\Delta I \in \{\pm 1, \pm 3\}$) sehingga syarat *solvable* wajib ikut menghitung indeks baris kotak kosong.
+Karena setiap gerakan sah hanya mengubah jumlah inversi sebesar $-2, 0,$ atau $+2$, paritas inversi tidak pernah berubah oleh rangkaian gerakan sepanjang apa pun. Sebaliknya, keterhubungan penuh atas seluruh susunan berinversi genap dibuktikan secara empiris pada kasus `K10`: penelusuran BFS yang dimulai dari *state* berinversi 24 berhasil menemukan tepat `181.440` *state*, sama persis dengan $9!/2$.
 
-**Tabel 3. Contoh pemeriksaan solvability pada kasus uji**
+Perlu dicatat bahwa aturan paritas inversi murni ini berlaku khusus untuk papan berlebar ganjil ($3 \times 3, 5 \times 5$). Pada papan berlebar genap seperti 15-Puzzle ($4 \times 4$), gerakan vertikal melompati **tiga** ubin sehingga mengubah inversi sebesar $\pm 1$ atau $\pm 3$ (mengubah paritas); akibatnya uji *solvability* pada papan $4 \times 4$ harus menyertakan nomor baris kotak kosong selain jumlah inversi.
 
-| Kasus | Initial State | Pasangan atau Jumlah Inversi | Paritas | Keputusan Program |
+**Tabel 3. Contoh analisis solvability pada kasus uji proyek**
+
+| Kasus | Initial State | Daftar Pasangan atau Jumlah Inversi | Paritas | Kesimpulan Program |
 | :---: | :--- | :--- | :---: | :--- |
-| `K03` | `123046758` | `(6,5)` dan `(7,5)` = **2 inversi** | Genap | *Solvable*, tuntas dalam 3 langkah |
-| `K10` | `867254301` | **24 inversi** | Genap | *Solvable*, tuntas dalam 31 langkah (jarak maksimum) |
-| `K11` | `123456870` | `(8,7)` = **1 inversi** | Ganjil | Tidak *solvable*, dihentikan sebelum BFS (`state_diperiksa = 0`) |
+| `K03` | `123046758` | `(6,5)` dan `(7,5)` = **2 inversi** | Genap | *Solvable*, selesai dalam 3 langkah |
+| `K10` | `867254301` | **24 inversi** | Genap | *Solvable*, selesai dalam 31 langkah (terjauh) |
+| `K11` | `123456870` | Hanya pasangan `(8,7)` = **1 inversi** | Ganjil | Tidak *solvable*, dihentikan sebelum BFS (`state_diperiksa = 0`) |
 
 ### 4.3 Analisis Kebutuhan Memori BFS
-Konsumsi memori menjadi batas utama BFS karena kamus `parents` dan antrian `queue` harus menyimpan seluruh *state* yang ditemukan di RAM sampai `goal` keluar dari antrian. Sebagai pembanding, DFS hanya menyimpan satu cabang aktif sepanjang $O(d)$.
+Keterbatasan paling kritis dari algoritma BFS bukanlah waktu per operasi, melainkan konsumsi memori. Berbeda dengan Depth-First Search yang hanya perlu menyimpan jalur aktif sepanjang $O(d)$, BFS wajib menahan seluruh *state* pada kamus `parents` serta seluruh *frontier* pada `queue` secara bersamaan di dalam RAM.
 
-**Tabel 4. Pertumbuhan memori puncak dan ukuran struktur data BFS (`K01` sampai `K10`)**
+**Tabel 4. Pertumbuhan memori puncak dan ukuran struktur data BFS dari kedalaman 0 hingga 31**
 
 | Kasus | Langkah ($d$) | State Diperiksa | State Ditemukan (`parents`) | Queue Puncak | Memori Puncak `tracemalloc` (KB) | Waktu Median (ms) |
 | :---: | :---: | ---: | ---: | ---: | ---: | ---: |
@@ -260,53 +265,55 @@ Konsumsi memori menjadi batas utama BFS karena kamus `parents` dan antrian `queu
 | `K09` | 26 | 163.696 | 174.134 | 24.053 | 33.455,27 | 239,044 |
 | `K10` | 31 | 181.439 | 181.440 | 25.134 | 43.787,99 | 263,658 |
 
-Alokasi puncak `tracemalloc` bergerak dari `1,42 KB` pada `K01` ke `43.787,99 KB` (`42,76 MB`) pada `K10`. Saat `K10` mengunjungi seluruh `181.440` *state*, rata-rata pemakaian memori objek Python tercatat `247,1 byte` per *state* (mencakup `tuple` 9 angka, slot *hash table* `dict`, dan pasangan `(parent, action)`). Antrian `queue` pada `K10` berhenti di puncak `25.134` *state* (`13,85%` dari ruang *solvable*), yang membuktikan porsi terbesar RAM dihabiskan oleh tabel `parents`.
+Dari kedalaman 0 hingga 31 langkah, alokasi memori puncak naik dari `1,42 KB` menjadi `43.787,99 KB` (`42,76 MB`). Pada kasus terburuk `K10`, seluruh `181.440` *state* dalam ruang pencarian ditemukan, sehingga rata-rata biaya memori per *state* pada objek Python (`tuple` 9 elemen, entri *hash table* `dict`, dan tuple `(parent, action)`) adalah sekitar `247,1 byte`. Data kolom `Queue Puncak` menunjukkan bahwa antrian pada `K10` paling banyak menampung `25.134` *state* (`13,85%` dari total *state* ditemukan). Artinya, mayoritas mutlak memori BFS dihabiskan oleh tabel `parents` (*visited*), bukan oleh antrian aktif.
 
-Pada papan 4 x 4 (**15-Puzzle**), ruang *solvable* melonjak ke $16!/2 \approx 1,046 \times 10^{13}$ *state*. Dengan beban `247 byte` per *state*, penyimpanan penuh `parents` pada kasus terburuk membutuhkan sekitar **2,58 petabyte** RAM.
+Sebagai pembanding skala, permainan **15-Puzzle** (papan 4 x 4) memiliki $16!/2 \approx 1,046 \times 10^{13}$ *state* yang dapat dicapai. Dengan kebutuhan sekitar 247 byte per *state*, kasus terburuk BFS murni pada 15-Puzzle akan membutuhkan memori sekitar **2,58 petabyte**, melampaui kapasitas RAM komputer modern mana pun.
 
 ### 4.4 Kelebihan dan Kekurangan BFS pada 8-Puzzle
-**Tabel 5. Kelebihan dan kekurangan BFS pada persoalan 8-Puzzle**
+**Tabel 5. Evaluasi kelebihan dan kekurangan BFS pada persoalan 8-Puzzle**
 
 | Kelebihan | Kekurangan |
 | :--- | :--- |
-| Menemukan solusi untuk setiap masukan *solvable* (*complete*). | Memori tumbuh sebanding dengan total *state* ditemukan ($O(\lvert V \rvert)$). |
-| Menghasilkan jumlah langkah terpendek (*optimal*) untuk biaya langkah seragam. | Termasuk *uninformed search*: memeriksa semua cabang tanpa estimasi jarak ke *goal*. |
-| Alur kode ringkas, deterministik, dan mudah diuji per fungsi. | Membuka banyak *state* yang menjauhi susunan *goal*. |
-| Bebas dari perancangan fungsi heuristik. | Gagal diskalakan ke 15-Puzzle ($4 \times 4$) atau papan lebih besar. |
+| Dijamin menemukan solusi apabila susunan awal *solvable* (*complete*). | Konsumsi memori tumbuh sebanding dengan seluruh *state* yang ditemukan ($O(\lvert V \rvert)$). |
+| Dijamin menghasilkan jumlah langkah paling sedikit (*optimal*) karena biaya tiap geseran seragam bernilai 1. | Termasuk *uninformed search*: tidak memakai informasi kedekatan ubin terhadap posisi tujuan. |
+| Struktur algoritma sederhana, deterministik, serta mudah diuji kebenarannya per komponen. | Memeriksa seluruh arah cabang secara merata sehingga banyak mengeksplorasi *state* yang menjauhi *goal*. |
+| Tidak bergantung pada perancangan fungsi heuristik. | Tidak dapat diskalakan ke ukuran papan lebih besar seperti 15-Puzzle ($4 \times 4$) atau 24-Puzzle ($5 \times 5$). |
 
 ### 4.5 Kelayakan BFS dalam Menyelesaikan 8-Puzzle
-Data pengujian menunjukkan BFS **layak** dipakai pada 8-Puzzle (3 x 3) karena tiga fakta terukur:
-1. Komponen terhubung 8-Puzzle berbatas `181.440` *state*.
-2. Kasus terjauh 31 langkah (`K10`) selesai dalam waktu median `263,658 ms` dengan puncak memori objek Python `42,76 MB`.
-3. Pengecekan paritas inversi $O(1)$ memangkas kasus tidak *solvable* (`K11`) dalam `0,006 ms` tanpa menelusuri antrian.
+Berdasarkan analisis batasan dan pengukuran aktual, algoritma BFS dinilai **layak dan efektif** untuk menyelesaikan 8-Puzzle berukuran 3 x 3 dengan tiga alasan terukur:
+1. Batas atas ruang pencarian 8-Puzzle tergolong kecil bagi memori komputer masa kini, yaitu maksimal `181.440` *state*.
+2. Kasus dengan langkah solusi terjauh di seluruh ruang 8-Puzzle (`K10`, kedalaman maksimum *God's Number* $d = 31$) selesai dalam waktu median `263,658 ms` (kurang dari 0,27 detik) dengan puncak alokasi memori Python `42,76 MB`.
+3. Penggabungan uji paritas inversi $O(1)$ sebelum BFS menutup kelemahan pada kasus tidak *solvable* (`K11`) dalam `0,006 ms` tanpa perlu menghabiskan memori untuk memeriksa `181.440` *state* di komponen yang salah.
 
-Batas kelayakan ini berakhir di ukuran 3 x 3. Papan 4 x 4 ke atas membutuhkan pencarian terinformasi seperti **A*** atau **IDA*** berheuristik *Manhattan distance*, atau **Bidirectional BFS** untuk memotong kedalaman dari dua arah menjadi $O(b^{d/2})$.
-
----
+Sebaliknya, kelayakan ini berhenti pada ukuran 3 x 3. Untuk papan 4 x 4 ke atas, pendekatan yang layak adalah pencarian terinformasi seperti **A*** atau **IDA*** (*Iterative Deepening A**) dengan heuristik *Manhattan distance* maupun *linear conflict*, atau **Bidirectional BFS** apabila memori masih mencukupi untuk mempertemukan dua setengah kedalaman $O(b^{d/2})$.
 
 ## Bab 5. Implementasi Program BFS dalam Python
-**Penanggung Jawab: Abdul Malik Hakim** (Koordinator, Bagian 1: *Python Implementation and Testing*)
+**Penanggung Jawab: Abdul Malik Hakim** (Koordinator, *Python Implementation and Testing*)
 
 ### 5.1 Arsitektur Program dan Pemilihan Pustaka Standar
-Saya menulis seluruh logika pencarian di dalam `bfs_8puzzle.py` memakai Python Standard Library tanpa paket pencari jalur pihak ketiga. Program memakai `collections.deque` untuk antrian FIFO, `time.perf_counter`, `tracemalloc`, dan `statistics` untuk pengukuran kinerja, `csv`, `os`, `platform`, `sys`, dan `datetime` untuk ekspor laporan data, serta `argparse` untuk mode CLI. Fungsi pembuat grafik `write_charts` membungkus impor `matplotlib` di dalam `try ... except ImportError` agar solver dan *unit test* tetap berjalan di lingkungan Python murni.
+Program diimplementasikan secara mandiri di dalam berkas `bfs_8puzzle.py` menggunakan pustaka standar Python (*Python Standard Library*) tanpa pustaka pencari jalur eksternal. Modul standar yang dipakai dibatasi pada struktur data antrian (`collections.deque`), pengukuran kinerja (`time.perf_counter`, `tracemalloc`, `statistics`), pencatatan keluaran (`csv`, `os`, `platform`, `sys`, `datetime`), dan antarmuka baris perintah (`argparse`). Fungsi `write_charts` ditempatkan dengan impor `matplotlib` secara opsional (`try ... except ImportError`) sehingga solver utama tetap berjalan murni di lingkungan standar Python mana pun tanpa ketergantungan pustaka eksternal.
 
 ### 5.2 Rincian Implementasi Komponen Inti BFS
-Setiap komponen pada panduan proyek dipisahkan ke fungsi mandiri supaya mudah diuji:
+Seluruh komponen wajib pada spesifikasi proyek dipetakan ke fungsi-fungsi terpisah agar mudah diuji secara unit:
 
 1. **Representasi dan Validasi State (`GOAL_STATE`, `validate_state`)**
-   Program menyimpan papan sebagai `tuple` 9 angka seperti `GOAL_STATE = (1, 2, 3, 4, 5, 6, 7, 8, 0)`. Tipe `tuple` bersifat *immutable* dan *hashable* sehingga dapat langsung menjadi kunci `dict` `parents`. Fungsi `validate_state` memeriksa tipe `tuple`, panjang 9 elemen, himpunan angka `0..8`, serta menolak tipe `bool` karena `bool` merupakan subtipe `int` di Python.
+   Konfigurasi papan disimpan sebagai `tuple` 9 bilangan bulat, misalnya `GOAL_STATE = (1, 2, 3, 4, 5, 6, 7, 8, 0)`. Pemilihan tipe `tuple` bersifat krusial karena objek `tuple` bersifat *immutable* dan *hashable*, sehingga dapat dijadikan kunci langsung di dalam `dict` Python tanpa konversi string tambahan. Fungsi `validate_state` menolak masukan yang bukan `tuple`, panjangnya bukan 9, memuat tipe `bool` (karena di Python `bool` adalah turunan `int`), atau tidak memuat tepat himpunan angka `0..8`.
 
 2. **Pemeriksaan Solvability (`count_inversions`, `is_solvable`)**
-   Fungsi `count_inversions` membuang angka `0` lalu menghitung pasangan indeks $(i, j)$ dengan $i < j$ dan `tiles[i] > tiles[j]`. Fungsi `is_solvable` membandingkan sisa bagi 2 (`% 2`) terhadap `goal` di baris awal `bfs()`.
+   Fungsi `count_inversions` menyaring angka `0` lalu menghitung jumlah pasangan indeks $(i, j)$ dengan $i < j$ dan `tiles[i] > tiles[j]`. Fungsi `is_solvable(state, goal)` membandingkan sisa bagi 2 (`% 2`) dari inversi *initial state* dan *goal state*. Pemeriksaan ini diletakkan di awal `bfs()` sebelum alokasi antrian.
 
 3. **Penentuan Posisi Kosong dan Pembangkitan Tetangga (`find_blank`, `get_neighbors`)**
-   Fungsi `find_blank` memanggil `divmod(state.index(0), 3)` untuk mendapatkan `(baris, kolom)` kotak kosong. Fungsi `get_neighbors` menguji empat pergeseran `MOVES` (`UP`, `DOWN`, `LEFT`, `RIGHT`) yang masih berada di rentang indeks `0..2`, menukar elemen pada salinan `list`, lalu membungkusnya kembali menjadi `tuple`.
+   Fungsi `find_blank` memanfaatkan `divmod(state.index(0), 3)` untuk mengubah indeks satu dimensi kotak kosong menjadi pasangan `(baris, kolom)` dalam satu operasi. Fungsi `get_neighbors` mencoba empat vektor perpindahan pada konstanta `MOVES` (`UP`, `DOWN`, `LEFT`, `RIGHT`), memeriksa batas `0 <= nr < 3` dan `0 <= nc < 3`, menyalin `tuple` ke `list` sementara untuk menukar elemen kotak kosong dengan ubin sasaran, lalu mengembalikannya sebagai pasangan `(action, tuple(new_state))`.
 
-4. **Penelusuran BFS dan Struktur Tunggal Visited-Parent (`bfs`)**
-   Fungsi `bfs` menggabungkan penanda *visited* dan pencatat induk ke dalam satu kamus `parents = {start: None}` agar program hanya memelihara satu *hash table*. Sebuah tetangga `nxt` belum pernah ditemukan bila `nxt not in parents`. Saat syarat itu terpenuhi, program mencatat `parents[nxt] = (state, action)` dan memanggil `queue.append(nxt)`. Selama pencarian, fungsi menghitung `states_examined` (jumlah `popleft`), `states_discovered` (`len(parents)`), dan `max_queue_size` (ukuran puncak `queue`).
+4. **Penelusuran Utama BFS dan Penggabungan Struktur Visited-Parent (`bfs`)**
+   Daripada memelihara dua struktur terpisah (`set` untuk *visited* dan `dict` untuk *parent*) yang menggandakan konsumsi memori *hash table*, fungsi `bfs` menyatukan keduanya ke dalam satu kamus `parents = {start: None}`. Sebuah *state* `nxt` belum pernah dikunjungi jika dan hanya jika `nxt not in parents`. Saat tetangga baru ditemukan, program langsung menyimpan `parents[nxt] = (state, action)` dan memasukkannya ke `queue.append(nxt)`. Selama perulangan berlangsung, fungsi juga mencatat tiga metrik ruang pencarian:
+   - `states_examined`: jumlah *state* yang dikeluarkan dari depan antrian (`queue.popleft()`) dan diuji terhadap *goal*.
+   - `states_discovered`: jumlah total *state* unik yang masuk ke kamus `parents` (`len(parents)`).
+   - `max_queue_size`: jumlah elemen terbanyak yang pernah berada di dalam `queue` pada satu saat.
 
 ```python
     queue = deque([start])
+    # Satu dictionary dipakai sekaligus sebagai penanda visited O(1) dan penyimpan parent.
     parents = {start: None}
     max_queue = 1
 
@@ -335,15 +342,15 @@ Setiap komponen pada panduan proyek dipisahkan ke fungsi mandiri supaya mudah di
 ```
 
 5. **Rekonstruksi Jalur Solusi (`reconstruct_path`)**
-   Saat `state == goal`, `reconstruct_path(parents, state)` menelusuri pasangan `(prev, action) = parents[current]` mundur sampai `parents[start] is None`, lalu membalik urutan `actions` dan `states`.
+   Ketika `state == goal` terpenuhi, `reconstruct_path(parents, state)` merunut mundur dari `goal` melalui pasangan `(prev, action) = parents[current]` hingga mencapai `parents[start] is None`, kemudian membalik daftar `actions` dan `states` agar berurutan dari *initial state* menuju *goal state*.
 
 6. **Pemisahan Pengukuran Waktu dan Memori (`run_experiment`)**
-   Pelacak `tracemalloc` menyadap setiap alokasi objek dan memperlambat waktu jalan Python sekitar lima kali lipat. Untuk mencegah bias tersebut, `run_experiment` mengukur waktu lebih dulu sebanyak 5 kali memakai `time.perf_counter()` tanpa `tracemalloc` dan mengambil nilai **median**, kemudian menjalankan `bfs` satu kali tersendiri di bawah `tracemalloc` untuk mengambil puncak memori (KB).
+   Mengaktifkan `tracemalloc` selama pengukuran waktu akan memperlambat eksekusi Python secara signifikan karena setiap alokasi objek disadap oleh pelacak memori. Oleh sebab itu, `run_experiment` menjalankan `bfs(start, goal)` sebanyak 5 kali terlebih dahulu menggunakan `time.perf_counter()` tanpa `tracemalloc` dan mengambil nilai **median** untuk meredam fluktuasi penjadwalan sistem operasi. Setelah pengukuran waktu selesai, `bfs(start, goal)` dijalankan satu kali lagi secara terpisah di dalam blok `tracemalloc.start()` hingga `tracemalloc.get_traced_memory()` guna memperoleh puncak memori murni dalam satuan kilobyte (KB).
 
 ### 5.3 Verifikasi Kebenaran dengan 17 Unit Test dan Bukti Eksekusi
-Berkas `test_bfs_8puzzle.py` menguji seluruh fungsi melalui **17 *unit test*** pada modul `unittest`: penolakan input cacat (`list`, panjang salah, duplikat, string, `bool`), koordinat `find_blank`, jumlah tetangga di sudut/tepi/pusat, nilai inversi, kasus `start == goal` (0 langkah), simulasi ulang langkah hasil BFS hingga mendarat di `GOAL_STATE` sampai kedalaman 31 langkah (`K10`), penulisan CSV, log, ketiga file grafik PNG (`test_write_charts`), serta parser CLI `--demo` (termasuk karakter `_` sebagai ganti `0`).
+Kebenaran implementasi diuji secara otomatis melalui 17 *unit test* pada `test_bfs_8puzzle.py` menggunakan kerangka `unittest`. Pengujian mencakup penolakan input cacat (termasuk tipe `list`, panjang kurang, duplikasi angka, string, dan `bool`), akurasi koordinat kotak kosong, jumlah tetangga di sudut/tepi/tengah, perhitungan inversi, pengujian kasus `start == goal` (0 langkah), pembuktian ulang bahwa urutan aksi yang dihasilkan BFS benar-benar mengantarkan *initial state* tepat ke `GOAL_STATE` pada seluruh kedalaman uji hingga 31 langkah (`K10`), serta pengujian ekspor CSV, log, grafik PNG (`test_write_charts`), dan parser argumen `--demo` (termasuk dukungan simbol `_` sebagai pengganti `0`).
 
-Keluaran mode demonstrasi pada kasus `K03` (`123046758`) dan kasus tidak *solvable* `K11` (`123456870`):
+Berikut adalah bukti keluaran langsung program pada mode demonstrasi kasus `K03` (`123046758`) dan kasus tidak *solvable* `K11` (`123456870`):
 
 ```text
 $ python bfs_8puzzle.py --demo 123046758
@@ -396,25 +403,23 @@ Goal state:
 Tidak solvable (inversi initial=1, goal=0; paritas berbeda). Goal tidak dapat dicapai.
 ```
 
----
-
 ## Bab 6. Konfigurasi Eksperimen, Hasil Pengujian, dan Pembahasan
-**Penanggung Jawab: Abdul Malik Hakim** (Bagian 5: *Experimental Evaluation and Documentation*)
+**Penanggung Jawab: Abdul Malik Hakim** (*Experimental Evaluation and Documentation*)
 
 ### 6.1 Lingkungan Pengujian dan Prosedur Reproduksibilitas
-Saya menjalankan seluruh pengujian pada satu mesin dan satu sesi eksekusi agar perbandingan antarkasus konsisten:
+Seluruh data eksperimen pada bab ini diperoleh dari eksekusi langsung program `bfs_8puzzle.py` pada satu perangkat uji yang sama agar perbandingan antarkasus bebas dari bias perbedaan perangkat keras:
 - **Sistem Operasi:** `Windows-11-10.0.26300-SP0`
 - **Prosesor:** `Intel64 Family 6 Model 154 Stepping 3, GenuineIntel, 16 core logis`
 - **Interpreter Python:** `3.13.7 (CPython)`
-- **Waktu Eksekusi Pengujian:** `2026-12-22T21:44:35` s.d. `2026-12-22T21:44:42`
-- **Prosedur Pengulangan:** Tiap kasus dijalankan 5 kali dengan `time.perf_counter()` untuk memperoleh median dan rentang waktu (ms), disusul 1 eksekusi terpisah memakai `tracemalloc` untuk mencatat memori puncak objek Python (KB). Seluruh tabel CSV, log, dan grafik PNG dapat dibuat ulang lewat perintah `python bfs_8puzzle.py`.
+- **Waktu Eksekusi Pengujian:** `2026-12-22T21:44:35` hingga `2026-12-22T21:44:42`
+- **Prosedur Pengulangan:** Setiap kasus dijalankan 5 kali berturut-turut memakai `time.perf_counter()` untuk mencatat waktu median beserta rentang minimum-maksimumnya (dalam milidetik), dilanjutkan 1 eksekusi terpisah memakai `tracemalloc` untuk mencatat puncak memori objek Python (dalam kilobyte). Seluruh pengujian beserta grafik dapat diulang secara identik melalui satu perintah `python bfs_8puzzle.py`.
 
 ### 6.2 Rancangan Konfigurasi Kasus Uji (`K01` sampai `K11`)
-Kelompok menyusun 11 konfigurasi uji berdasarkan kedalaman langkah optimal hasil BFS dari $d = 0$ sampai diameter maksimum 8-Puzzle ($d = 31$), ditambah satu konfigurasi berinversi ganjil:
-1. **Kedalaman rendah (`K01` s.d. `K04`, $d \in \{0, 1, 3, 6\}$):** Kasus sudah di tujuan (`K01`), satu langkah (`K02`), kasus acuan pemodelan 3 langkah (`K03`), dan 6 langkah (`K04`).
-2. **Kedalaman menengah (`K05` s.d. `K07`, $d \in \{10, 14, 18\}$):** Fase pertumbuhan dari ratusan *state* (`956` pada `K05`) ke puluhan ribu *state* (`30.897` pada `K07`).
-3. **Kedalaman tinggi hingga maksimum (`K08` s.d. `K10`, $d \in \{22, 26, 31\}$):** Pengujian beban puncak ketika BFS menjangkau mayoritas hingga seluruh komponen *solvable* (`K10 = 867254301` berjarak maksimum 31 langkah dari `123456780`).
-4. **Kasus tidak *solvable* (`K11`, `123456870`):** Pertukaran ubin `7` dan `8` (1 inversi, ganjil) untuk menguji penghentian awal.
+Alih-alih melabeli kasus sebagai mudah atau sulit berdasarkan perkiraan subjektif, kelompok menyusun 11 konfigurasi uji yang mencakup rentang kedalaman solusi optimal secara terukur dari $d = 0$ sampai batas diameter maksimum ruang 8-Puzzle (*God's Number* $d = 31$), ditambah satu konfigurasi tidak *solvable*:
+1. **Jarak sangat dekat (`K01` sampai `K04`, $d \in \\{0, 1, 3, 6\\}$):** Menguji perilaku dasar saat *initial state* sudah sama dengan *goal* (`K01`), hanya terpaut satu geseran (`K02`), contoh acuan pemodelan 3 langkah (`K03`), dan percabangan awal 6 langkah (`K04`).
+2. **Jarak menengah (`K05` sampai `K07`, $d \in \\{10, 14, 18\\}$):** Mengamati fase transisi ketika jumlah *state* mulai tumbuh dari ratusan (`956` *state* pada `K05`) menjadi puluhan ribu (`30.897` *state* pada `K07`).
+3. **Jarak jauh hingga kasus terburuk (`K08` sampai `K10`, $d \in \\{22, 26, 31\\}$):** Menguji ketahanan waktu dan memori BFS ketika pencarian menyapu sebagian besar hingga seluruh komponen ruang *state* (`K10 = 867254301` merupakan salah satu konfigurasi dengan jarak solusi terjauh 31 langkah terhadap `123456780`).
+4. **Kasus tidak *solvable* (`K11`, `123456870`):** Mempertukarkan dua ubin terakhir `7` dan `8` sehingga menghasilkan 1 inversi (ganjil) untuk memverifikasi penanganan kasus tanpa solusi.
 
 ### 6.3 Data dan Tabel Hasil Eksperimen
 **Tabel 6. Hasil pengujian empiris BFS pada 11 konfigurasi uji 8-Puzzle**
@@ -433,112 +438,90 @@ Kelompok menyusun 11 konfigurasi uji berdasarkan kedalaman langkah optimal hasil
 | `K10` | `867254301` | 24 | Ya | 31 | 181.439 | 181.440 | 25.134 | 263,658 | 262,899 s.d. 267,311 | 43.787,99 | 247,1 |
 | `K11` | `123456870` | 1 | Tidak | - | 0 | 0 | 0 | 0,006 | 0,006 s.d. 0,012 | 0,41 | - |
 
-*Catatan:* `Byte / State` dihitung dari `(Memori Puncak KB x 1024) / State Ditemukan`. Pada `K01` s.d. `K04`, alokasi minimum awal struktur `dict` dan `deque` CPython masih mendominasi karena jumlah *state* berada di bawah 100. Mulai `K06` s.d. `K10`, biaya per *state* berada di rentang `166` sampai `247` byte.
+*Catatan:* Kolom `Byte / State` dihitung dari `(Memori Puncak KB x 1024) / State Ditemukan`. Pada kasus `K01` sampai `K04`, angka per *state* tampak lebih tinggi karena kapasitas minimum awal (*base allocation*) struktur `dict` dan `deque` di CPython mendominasi ketika jumlah *state* masih di bawah 100. Mulai `K06` hingga `K10`, rasio memori konvergen secara stabil di kisaran `166` hingga `247` byte per *state*.
 
 ### 6.4 Visualisasi Grafik Hasil Eksperimen
 
 ![Grafik pertumbuhan jumlah state terhadap kedalaman solusi](output/grafik_state_vs_langkah.png)
-*Gambar 2. Pertumbuhan state ditemukan, state diperiksa, dan queue puncak terhadap kedalaman solusi $d$ pada skala linear (kiri) dan logaritmik $\log_{10}$ (kanan).*
+*Gambar 2. Pertumbuhan jumlah state ditemukan, state diperiksa, dan ukuran puncak queue terhadap kedalaman solusi optimal $d$ pada skala linear (kiri) dan skala logaritmik $\log_{10}$ (kanan).*
 
 ![Grafik waktu eksekusi median dan memori puncak BFS](output/grafik_waktu_dan_memori.png)
-*Gambar 3. Waktu eksekusi median dalam milidetik (kiri) dan memori puncak `tracemalloc` (kanan) pada kasus solvable `K01` sampai `K10`.*
+*Gambar 3. Waktu eksekusi median dalam milidetik (kiri) serta puncak alokasi memori `tracemalloc` dalam megabyte/kilobyte (kanan) untuk kesepuluh kasus solvable `K01` sampai `K10`.*
 
 ### 6.5 Pembahasan Hasil Pengujian BFS
-1. **Fase Pertumbuhan Eksponensial ($d \le 18$) lalu Saturasi Ruang State ($d \ge 22$)**
-   Pada skala logaritmik Gambar 2B, jumlah *state* ditemukan naik mengikuti garis eksponensial dari $d = 1$ (`8` *state*) hingga $d = 14$ (`9.021` *state*) dan $d = 18$ (`30.897` *state*), setara faktor lipat rata-rata $(30.897)^{1/18} \approx 1,78$ per langkah kedalaman. Memasuki $d = 22$ (`K08`, `114.876` *state* atau `63,31%` ruang *solvable*), `K09` ($d = 26$, `174.134` *state* atau `95,97%`), hingga `K10` ($d = 31$, `181.440` *state* atau `100%`), kurva melandai ke batas atas `181.440` karena mayoritas tetangga baru sudah tercatat di `parents` pada lapis sebelumnya.
+Berdasarkan Tabel 6 serta Gambar 2 dan Gambar 3, terdapat empat temuan empiris utama mengenai perilaku BFS pada 8-Puzzle:
 
-2. **Puncak Antrian Tertahan di Sekitar 25 Ribu State**
-   Kolom `Queue Puncak` naik hingga `23.976` pada `K08` ($d = 22$), lalu mendatar di `24.053` pada `K09` dan `25.134` pada `K10`. Lebar lapis (*level width*) graf 8-Puzzle mencapai titik terlebar di kedalaman 20 sampai 24 langkah lalu menyempit kembali menjelang kedalaman 31. Sementara `queue` berhenti membesar di 25 ribu elemen, kamus `parents` terus menumpuk sampai `181.440` elemen dan menjadi pemakai utama RAM.
+1. **Dua Rezime Pertumbuhan: Ledakan Eksponensial ($d \le 18$) dan Saturasi Ruang State ($d \ge 22$)**
+   Pada panel logaritmik Gambar 2B, kurva *state* ditemukan membentuk garis menanjak yang nyaris lurus dari $d = 1$ (`8` *state*) hingga $d = 14$ (`9.021` *state*) dan $d = 18$ (`30.897` *state*). Pada rentang ini, faktor percabangan efektif rata-rata berkisar sekitar $(30.897)^{1/18} \approx 1,78$ kali lipat setiap penambahan satu langkah kedalaman, selaras dengan batas teoretis $O(b^d)$ setelah pemangkasan *state* induk. Namun, mulai $d = 22$ (`K08`, `114.876` *state* ditemukan atau `63,31%` dari ruang *solvable*) hingga $d = 26$ (`K09`, `174.134` *state* atau `95,97%`) dan $d = 31$ (`K10`, `181.440` *state* atau `100%`), kemiringan kurva melandai tajam menuju garis batas `181.440`. Pelandaian ini terjadi karena ruang papan 3 x 3 tertutup dan berhingga: pada kedalaman tinggi, sebagian besar tetangga yang dibangkitkan ternyata sudah pernah dikunjungi pada lapis sebelumnya.
 
-3. **Waktu Sebanding dengan Jumlah State, sedangkan Jumlah Inversi Tidak Mengukur Kedalaman**
-   Waktu median bergerak mengikuti `State Diperiksa`: `8,306 ms` untuk `5.961` *state* (`K06`), `140,978 ms` untuk `94.146` *state* (`K08`), dan `263,658 ms` untuk `181.439` *state* (`K10`, sekitar `1,45` mikrodetik per *state*). Sebaran data juga membuktikan bahwa jumlah inversi tidak mencerminkan panjang langkah:
-   - `K04` dan `K05` sama-sama memiliki **8 inversi**, namun `K04` selesai dalam 6 langkah (`53` *state*) sedangkan `K05` butuh 10 langkah (`599` *state*).
-   - `K06` memiliki **12 inversi** dan selesai dalam 14 langkah (`5.961` *state*), sedangkan `K07` yang hanya memiliki **10 inversi** butuh 18 langkah (`20.827` *state*).
-   - `K08` dan `K09` sama-sama berinversi **16**, namun langkahnya terpaut dari 22 menjadi 26 langkah (`140,978 ms` vs `239,044 ms`).
+2. **Perilaku Puncak Antrian (*Frontier*) Dibandingkan Kamus Visited**
+   Ukuran puncak `queue` meningkat pesat hingga mencapai `23.976` *state* pada `K08` ($d = 22$), lalu tertahan di `24.053` pada `K09` ($d = 26$) dan `25.134` pada `K10` ($d = 31$). Fenomena ini mencerminkan bentuk struktur tingkat (*level width*) graf 8-Puzzle yang menggelembung paling lebar di kedalaman sekitar 20 sampai 24 langkah, kemudian menyempit kembali ketika mendekati kedalaman maksimum 31. Sekalipun `queue` berhenti membesar di kisaran 25 ribu elemen, kamus `parents` terus menumpuk hingga `181.440` elemen, menegaskan bahwa struktur penanda *visited* merupakan penyumbang terbesar kebutuhan memori BFS.
 
-4. **Penghematan Uji Inversi pada Kasus Tidak Solvable (`K11`)**
-   Pada `K11` (`123456870`, 1 inversi), uji paritas menghentikan pencarian dalam `0,006 ms` dengan memori `0,41 KB` dan `0` *state* diperiksa. Tanpa uji paritas di awal, BFS harus menguras seluruh `181.440` *state* pada komponen ganjil hingga antrian habis, yang memakan sekitar `264 ms` dan `42,76 MB` RAM untuk hasil akhir tanpa solusi.
+3. **Korelasi Linier Waktu dan Memori terhadap Jumlah State, Bukan terhadap Jumlah Inversi**
+   Waktu eksekusi median bergerak sebanding dengan jumlah *state* diperiksa: dari `8,306 ms` untuk `5.961` *state* pada `K06`, naik menjadi `140,978 ms` untuk `94.146` *state* pada `K08`, dan `263,658 ms` untuk `181.439` *state* pada `K10` (sekitar `1,45` mikrodetik per *state* diperiksa). Sebaliknya, jumlah inversi **tidak** dapat dijadikan pengukur kedalaman langkah solusi:
+   - Kasus `K04` dan `K05` sama-sama memiliki **8 inversi**, tetapi `K04` selesai dalam 6 langkah (`53` *state* diperiksa) sedangkan `K05` membutuhkan 10 langkah (`599` *state* diperiksa, lebih dari 11 kali lipat).
+   - Kasus `K06` memiliki **12 inversi** dan selesai dalam 14 langkah (`5.961` *state*), sementara `K07` hanya memiliki **10 inversi** tetapi justru membutuhkan 18 langkah (`20.827` *state*, 3,5 kali lebih banyak).
+   - Kasus `K08` dan `K09` sama-sama memiliki **16 inversi**, namun langkah optimalnya terpaut dari 22 menjadi 26 langkah dan waktu eksekusinya meningkat dari `140,978 ms` menjadi `239,044 ms`.
+   Data ini membuktikan bahwa jumlah inversi hanya menentukan *paritas ketercapaian* (*genap* vs *ganjil*), bukan jarak langkah sebenarnya ke *goal*.
 
----
+4. **Penghematan Komputasi pada Kasus Tidak Solvable (`K11`)**
+   Pada `K11` (`123456870`, 1 inversi), uji paritas inversi mengenali ketidakmungkinan solusi dalam waktu median `0,006 ms` dengan memori `0,41 KB` dan `0` *state* diperiksa. Apabila program tidak memasang uji paritas inversi di awal, BFS harus menghabiskan seluruh `181.440` *state* pada komponen ganjil hingga antrian kosong, yang berarti membuang sekitar `264 ms` waktu prosesor dan `42,76 MB` memori untuk hasil akhir yang tetap tidak memiliki solusi.
 
 ## Bab 7. Kesimpulan dan Saran
 
 ### 7.1 Kesimpulan
-1. Graf ruang *state* 8-Puzzle dengan representasi `tuple` 9 angka dan empat arah gerak kotak kosong memiliki derajat percabangan 2 sampai 4 (rata-rata $2,67$), dengan ukuran komponen *solvable* sebesar $9!/2 = 181.440$ *state* dan $241.920$ sisi.
-2. Kombinasi antrian FIFO `collections.deque` ($O(1)$) dan kamus tunggal `parents` menjamin BFS menemukan langkah terpendek (*complete* dan *optimal*) dalam waktu $O(|V| + |E|)$ dan ruang $O(|V|)$.
-3. Seluruh **17 *unit test*** pada `test_bfs_8puzzle.py` lulus dan memverifikasi solusi optimal dari kedalaman 0 sampai 31 langkah serta pembuatan CSV, log, dan grafik.
-4. Pengecekan paritas jumlah inversi menghentikan kasus tidak *solvable* (`K11`) dalam `0,006 ms` dan memori `0,41 KB` dengan `0` *state* diperiksa.
-5. Pada kasus terjauh 31 langkah (`K10`), BFS memeriksa `181.439` *state*, menemukan seluruh `181.440` *state* *solvable*, mencatat `queue` puncak `25.134` *state*, selesai dalam median `263,658 ms`, dan memakai memori puncak `43.787,99 KB` (`42,76 MB`). BFS layak untuk 8-Puzzle (3 x 3), namun tidak layak untuk 15-Puzzle (4 x 4) karena lonjakan ruang faktorial $O(m \cdot m!/2)$.
+1. Persoalan 8-Puzzle berhasil dimodelkan sebagai graf ruang *state* tak berarah berhingga dengan representasi `tuple` 9 elemen, empat aksi perpindahan kotak kosong (`UP`, `DOWN`, `LEFT`, `RIGHT`), derajat percabangan 2 sampai 4 (rata-rata $2,67$), serta ukuran komponen *solvable* sebesar $9!/2 = 181.440$ *state* dan $241.920$ sisi.
+2. Perancangan BFS menggunakan antrian FIFO (`collections.deque`) berkecepatan $O(1)$ dan kamus tunggal `parents` sebagai penggabung penanda *visited* serta penunjuk induk menjamin sifat *complete* dan *optimal* (jumlah langkah terpendek) dengan kompleksitas waktu $O(|V| + |E|)$ dan ruang $O(|V|)$.
+3. Implementasi mandiri dalam Python Standard Library berhasil diverifikasi melalui 17 *unit test* otomatis dan mampu menyelesaikan seluruh konfigurasi *solvable* (`K01` hingga `K10`, kedalaman 0 sampai 31 langkah) secara eksak tanpa kesalahan jalur.
+4. Uji *solvability* berbasis paritas jumlah inversi terbukti memangkas pemeriksaan kasus tidak *solvable* (`K11`) menjadi `0` *state* diperiksa dalam waktu `0,006 ms` dan memori `0,41 KB`.
+5. Evaluasi empiris menunjukkan bahwa pada kasus terjauh 31 langkah (`K10`), BFS memeriksa `181.439` *state*, menemukan seluruh `181.440` *state* *solvable*, mencatat antrian puncak `25.134` *state*, selesai dalam waktu median `263,658 ms`, dan memakai puncak memori objek Python `43.787,99 KB` (`42,76 MB`). Angka ini membuktikan BFS sangat layak untuk 8-Puzzle (3 x 3), tetapi tidak layak untuk ukuran papan lebih besar seperti 15-Puzzle karena pertumbuhan ruang faktorial $O(m \cdot m!/2)$.
 
 ### 7.2 Saran Pengembangan
-1. Pemangkasan jumlah *state* diperiksa pada 8-Puzzle dengan tetap menjaga langkah minimum dapat memakai **Bidirectional BFS** dari *initial* dan *goal*, atau algoritma **A*** berheuristik *Manhattan distance*.
-2. Perluasan ke papan 4 x 4 (15-Puzzle) memerlukan algoritma hemat memori **IDA*** serta penyesuaian fungsi `is_solvable` agar menghitung posisi baris kotak kosong.
+1. Untuk menekan jumlah *state* yang diperiksa pada 8-Puzzle tanpa kehilangan jaminan solusi terpendek, penelusuran dapat dikembangkan menjadi **Bidirectional BFS** dari *initial state* dan *goal state* secara serempak, atau beralih ke algoritma **A*** dengan heuristik *Manhattan distance* yang bersifat *admissible*.
+2. Untuk perluasan ke papan 4 x 4 (15-Puzzle), struktur penyimpanan perlu diganti ke algoritma hemat memori seperti **IDA*** (*Iterative Deepening A**) serta fungsi `is_solvable` wajib diperluas agar memperhitungkan posisi baris kotak kosong pada papan berlebar genap.
 
 ---
 
 ## Bab 8. Dokumentasi Presentasi dan Panduan Demonstrasi
-**Penanggung Jawab: Abdul Malik Hakim** (Bagian 5: *Presentation Guide & Live Demo*)
 
-### 8.1 Urutan Slide dan Pembagian Bicara
+Dokumen ini disusun oleh **Abdul Malik Hakim** (Bagian 5: Dokumentasi Presentasi & Evaluasi Eksperimen) sebagai panduan susunan *slide*, pembagian bicara seluruh anggota, skenario demonstrasi langsung (*live demo*), dan ringkasan angka kunci saat sesi tanya jawab dosen.
 
-#### Slide 1: Judul Proyek dan Identitas Kelompok
-- **Pembicara:** Abdul Malik Hakim (Koordinator)
-- **Isi Slide:**
-  - Judul: *Analysis of Breadth-First Search (BFS) for the 8-Puzzle Problem*
-  - Fokus proyek: implementasi mandiri dan pengujian empiris BFS pada Python Standard Library.
-  - Daftar anggota kelompok:
-    1. Abdul Malik Hakim (Koordinator: Implementasi Python, Pengujian & Evaluasi Eksperimen)
-    2. Adelia Ningsih (Pemodelan Masalah & Analisis *Constraint*)
-    3. Harshanda Milani Amaliyah (Perancangan BFS, Kompleksitas & Analisis *Constraint*)
-    4. Rafly Septian Ramadahan (-)
-    5. Ridho Alfikri (-)
+---
 
-#### Slide 2: Analisis Masalah dan Pemodelan 8-Puzzle
-- **Pembicara:** Adelia Ningsih
-- **Isi Slide:**
-  - Papan 3 x 3 berisi ubin `1..8` dan kotak kosong `0`, sasaran `1 2 3 / 4 5 6 / 7 8 0`.
-  - Representasi `tuple` 9 elemen, contoh acuan `K03 = (1, 2, 3, 0, 4, 6, 7, 5, 8)`.
-  - Cabang gerak kotak kosong (`UP`, `DOWN`, `LEFT`, `RIGHT`): 2 di sudut, 3 di tepi, 4 di pusat.
-  - Ukuran graf terhubung: $9!/2 = 181.440$ *state* dan $241.920$ sisi dari total $362.880$ permutasi.
-  - Gambar: `output/grafik_demo_k03.png` (3 langkah: `RIGHT`, `DOWN`, `RIGHT`).
+### 8.1 Rincian 14 Slide Presentasi (`output/presentasi_bfs_8puzzle.pptx`)
 
-#### Slide 3: Cara Kerja BFS, Struktur Data Queue, dan Kompleksitas
-- **Pembicara:** Harshanda Milani Amaliyah
-- **Isi Slide:**
-  - Penelusuran lapis demi lapis ($d = 0, 1, 2, \dots$) dengan antrian FIFO `collections.deque` ($O(1)$).
-  - Kamus tunggal `parents` mencatat *state* saat *enqueue*, merangkap *visited* $O(1)$ dan jejak induk.
-  - Kompleksitas waktu $O(b^d)$ pada pohon atau $O(|V| + |E|)$ pada graf; ruang $O(b^d)$ hingga $O(|V|)$ dengan $b \in [2, 4]$ dan $0 \le d \le 31$.
-  - Sifat *complete* (ruang berhingga) dan *optimal* (biaya tiap geseran seragam = 1).
+| Slide | Judul Slide pada PPT | Pembicara | Pokok Bahasan Utama |
+| :---: | :--- | :--- | :--- |
+| 1 | **Analysis of BFS for the 8-Puzzle Problem** | Abdul Malik Hakim | Pembukaan, identitas Kelompok 1 (Kelas 3E), dan dosen pengampu (Yusra, S.T., M.T.). |
+| 2 | **Latar Belakang** | Abdul Malik Hakim | Percabangan 8-Puzzle yang melebar cepat, risiko gerak bolak-balik, fokus implementasi BFS mandiri dalam Python, dan evaluasi pada 11 kasus uji. |
+| 3 | **Analisis Masalah** | Adelia Ningsih | Papan 3 x 3 (`0` = kotak kosong), *goal* `123456780`, gerak `UP/DOWN/LEFT/RIGHT`, cabang 2 sudut / 3 tepi / 4 pusat, contoh `K03` (`RIGHT, DOWN, RIGHT`). |
+| 4 | **Gambar 1. Perpindahan Kotak Kosong K03** | Adelia Ningsih | Visualisasi 4 papan langkah demi langkah dari `123046758` ke `123456780` dalam 3 langkah. |
+| 5 | **Representasi State & Ruang Pencarian** | Adelia Ningsih | Penyimpanan `tuple` 9 elemen per baris, graf tak berarah berbiaya 1 per langkah, `181.440` *state* pada komponen *goal* dari `9! = 362.880`, serta `241.920` sisi transisi. |
+| 6 | **Cara Kerja BFS** | Harshanda Milani Amaliyah | Uji paritas inversi di awal, antrian FIFO `queue` dan kamus `parents`, pemeriksaan *goal* saat *dequeue*, serta perunutan balik jalur solusi. |
+| 7 | **Kompleksitas & Sifat BFS** | Harshanda Milani Amaliyah | Kompleksitas waktu $O(\lvert V \rvert + \lvert E \rvert)$ dan ruang $O(\lvert V \rvert)$, alasan *Complete* (ruang berhingga, siklus diputus) dan *Optimal* (biaya geseran seragam 1). |
+| 8 | **Batasan & Kelayakan** | Adelia Ningsih & Harshanda Milani Amaliyah | Syarat *solvable* paritas inversi genap, batas memori BFS (`K10` puncak `42,76 MB` layak untuk 8-Puzzle vs `2,58 petabyte` pada 15-Puzzle), alternatif A*, IDA*, atau Bidirectional BFS. |
+| 9 | **Implementasi & Demo** | Abdul Malik Hakim | *Python Standard Library* (`deque`, `time`, `statistics`, `tracemalloc`, `argparse`), tanpa *library* solver, verifikasi **17 *unit test***, serta demonstrasi *live* `K03` dan `K11`. |
+| 10 | **Konfigurasi & Tabel Hasil Pengujian** | Abdul Malik Hakim | Tabel 6 hasil pengukuran lengkap 11 kasus uji (`K01` s.d. `K11`). |
+| 11 | **Hasil Eksperimen: Pertumbuhan State** | Abdul Malik Hakim | Grafik `grafik_state_vs_langkah.png`: `K10` (31 langkah) memeriksa `181.439` *state* dari `181.440`, *queue* puncak tertahan sekitar 25 ribu *state*, dan inversi besar tidak berarti langkah lebih panjang. |
+| 12 | **Hasil Eksperimen: Waktu & Memori** | Abdul Malik Hakim | Grafik `grafik_waktu_dan_memori.png`: `K10` selesai dalam median `263,658 ms` dan `43.787,99 KB`, sedangkan `K11` dihentikan dalam `0,006 ms` dengan `0` *state* diperiksa. |
+| 13 | **Kesimpulan** | Abdul Malik Hakim | Empat simpulan utama pemodelan `181.440` *state*, jaminan *complete* dan *optimal*, kelulusan 17 *unit test* (`263,658 ms`, `42,76 MB`), serta batas kelayakan BFS pada papan 3 x 3. |
+| 14 | **Terima Kasih** | Seluruh Anggota | Penutup dan pembukaan sesi tanya jawab dosen. |
 
-#### Slide 4: Implementasi Mandiri Python & Demonstrasi Program
-- **Pembicara:** Abdul Malik Hakim
-- **Isi Slide:**
-  - Murni Python Standard Library (`deque`, `perf_counter`, `tracemalloc`, `unittest`), diverifikasi dengan **17 *unit test***.
-  - Pengukuran waktu (median 5 ulangan tanpa `tracemalloc`) dipisahkan dari pengukuran memori puncak (`tracemalloc`).
-- **Urutan Live Demo di Terminal:**
-  ```bash
-  python -m unittest -v
-  python bfs_8puzzle.py --demo 123046758
-  python bfs_8puzzle.py --demo 123456870
-  ```
+**Perintah Demonstrasi Live di Terminal (Saat Slide 9):**
+```bash
+python -m unittest -v                  # 1. Tunjukkan 17 unit test lulus
+python bfs_8puzzle.py --demo 123046758 # 2. Demo kasus solvable K03 (3 langkah)
+python bfs_8puzzle.py --demo 123456870 # 3. Demo kasus tidak solvable K11 (0 state diperiksa)
+```
 
-#### Slide 5: Analisis Constraint, Solvability, dan Kebutuhan Memori
-- **Pembicara:** Harshanda Milani Amaliyah & Adelia Ningsih
-- **Isi Slide:**
-  - Syarat *solvable* papan 3 x 3: jumlah inversi wajib **genap** (sama dengan *goal* `123456780` berinversi 0); gerak horizontal mengubah inversi $0$, gerak vertikal mengubah inversi $-2, 0,$ atau $+2$.
-  - Pada `K10` ($d = 31$), `parents` menyimpan `181.440` *state* dengan memori puncak `43.787,99 KB` (`42,76 MB`, ~`247,1 byte/state`) dan `queue` puncak `25.134` *state*.
-  - Layak untuk 8-Puzzle (`0,26` detik, `42,76` MB), tidak layak untuk 15-Puzzle ($16!/2 \approx 1,046 \times 10^{13}$ *state* $\approx 2,58$ PB).
+---
 
-#### Slide 6: Evaluasi Eksperimen (`K01` s.d. `K11`) dan Kesimpulan
-- **Pembicara:** Abdul Malik Hakim
-- **Isi Slide:**
-  - Tabel 6 serta `grafik_state_vs_langkah.png` dan `grafik_waktu_dan_memori.png`.
-  - Pertumbuhan eksponensial hingga $d = 18$ (`30.897` *state*), lalu saturasi menuju batas `181.440` pada $d = 22..31$.
-  - Inversi bukan ukuran jarak langkah: `K06` (12 inversi) selesai 14 langkah, sedangkan `K07` (10 inversi) butuh 18 langkah.
-  - Uji inversi `K11` selesai dalam `0,006 ms` (`0` *state* diperiksa), menghemat penelusuran `181.440` *state* komponen ganjil.
-
-### 8.2 Catatan Angka & Konsep Kunci untuk Tanya Jawab Dosen
-- **Pemilihan `tuple` dibanding `list` untuk *state*:** `tuple` bersifat *immutable* dan *hashable* sehingga dapat langsung menjadi kunci `dict` `parents` dengan waktu akses rata-rata $O(1)$, sedangkan `list` bersifat *mutable* dan tidak dapat di-*hash*.
-- **Pemilihan `collections.deque` dibanding `list` untuk *Queue*:** `deque.popleft()` berjalan dalam $O(1)$, sedangkan `list.pop(0)` berjalan dalam $O(n)$ karena menggeser seluruh elemen sisa.
-- **Selisih `181.440` *state* ditemukan dan `181.439` *state* diperiksa pada `K10` ($d = 31$):** Pada jarak 31 langkah dari `K10`, hanya ada dua *state* (salah satunya `GOAL_STATE`). Saat `GOAL_STATE` keluar dari antrian pada urutan ke-`181.439`, program langsung berhenti sehingga 1 *state* terakhir di dalam `queue` tidak perlu dikeluarkan.
-- **Pencatatan `parents` saat *enqueue*:** Mendaftarkan tetangga ke `parents` sebelum masuk `queue` mencegah beberapa simpul di lapis yang sama memasukkan tetangga kembar ke antrian.
+### 8.2 Ringkasan Angka Kunci untuk Sesi Tanya Jawab Dosen
+- **Mengapa memakai `tuple` dan bukan `list` untuk menyimpan *state*?**
+  Karena `tuple` bersifat *immutable* dan *hashable*, sehingga dapat langsung dijadikan kunci pada `dict` `parents` dengan waktu akses rata-rata $O(1)$. Tipe `list` bersifat *mutable* sehingga tidak dapat di-*hash*.
+- **Mengapa memakai `collections.deque` dan bukan `list` untuk *Queue*?**
+  `deque.popleft()` berjalan dalam $O(1)$, sedangkan `list.pop(0)` berjalan dalam $O(n)$ karena harus menggeser seluruh elemen tersisa di memori.
+- **Mengapa pada kasus `K10` ($d = 31$) jumlah *state* ditemukan `181.440` tetapi *state* diperiksa `181.439`?**
+  Karena pada `K10`, hanya terdapat satu *state* lain di kedalaman 31 selain `GOAL_STATE`. Saat `GOAL_STATE` dikeluarkan dan diperiksa pada urutan ke-`181.439`, pencarian langsung berhenti sehingga 1 *state* terakhir yang masih tersisa di dalam `queue` tidak perlu lagi dikeluarkan.
+- **Mengapa pengecekan `nxt not in parents` dilakukan saat *enqueue* (sebelum masuk `queue`), bukan saat *dequeue*?**
+  Jika ditandai baru saat *dequeue*, satu *state* yang sama dapat dimasukkan berkali-kali ke `queue` oleh beberapa tetangga berbeda pada lapis yang sama, yang membengkakkan ukuran antrian dan memperlambat eksekusi.
